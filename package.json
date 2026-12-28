@@ -43,6 +43,14 @@
     "react-native-web": "~0.21.4",
     "react-redux": "^9.2.0"
   },
+  "overrides": {
+    "react-native-svg@15.16.0": {
+      "css-select": "7.0.0"
+    },
+    "@expo/fingerprint@0.22.0": {
+      "minimatch": "11.0.28"
+    }
+  },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "~19.3.0",

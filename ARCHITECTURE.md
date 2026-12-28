@@ -1,5 +1,11 @@
 # Nhịp Ví
 
+## Phiên bản phụ thuộc gián tiếp
+
+Hai giới hạn trong `package.json` chỉ áp dụng cho phiên bản thư viện cha hiện dùng. Nhánh `react-native-svg@15.16.0` dùng `css-select@7.0.0` để lấy các bản vá của `domutils` và `css-what`. Nhánh `@expo/fingerprint@0.22.0` dùng `minimatch@11.0.28`. Các giới hạn này vượt phạm vi phiên bản gốc do thư viện cha khai báo.
+
+Khi nâng cấp Expo hoặc SVG, kiểm tra lại bằng `npm ci`, `npm audit` và `npm ls css-select css-what domutils minimatch`. Bỏ giới hạn nếu thư viện cha đã dùng bản vá. Kiểm tra thêm việc tạo fingerprint Android, hiển thị biểu tượng, biểu đồ và build bản phát hành. Chỉ dựa vào tệp khóa có thể bỏ sót phiên bản cũ còn trong `node_modules`.
+
 ## Khởi động và thiết lập lần đầu
 
 `Launch` hiển thị khi tải phông chữ. Sau khi mở khóa, `Ledger` đọc SQLite và chọn `Onboarding` hoặc `Navigation`. Phiên bản SQLite 4 thêm bảng `onboarding` để ghi nhận hoàn tất trên thiết bị, độc lập với định dạng sao lưu. Khi nâng cấp, `untouched` so sánh sổ với cấu hình ban đầu để tránh yêu cầu thiết lập lại sổ đã sử dụng.
