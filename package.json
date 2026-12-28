@@ -6,7 +6,9 @@
   "scripts": {
     "security:scan": "node scripts/guard-secrets.cjs history",
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "node scripts/run-android.cjs",
+    "androind": "npm run android",
+    "android:expo": "expo start --android --go",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",

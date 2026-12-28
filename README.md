@@ -16,11 +16,15 @@ Chọn [ví mặc định và số dư ban đầu](docs/opening-wallet.png), đ�
 
 Trên điện thoại, ứng dụng ghi nhớ lựa chọn và bỏ qua hướng dẫn nếu sổ đã có dữ liệu hoặc đã tùy chỉnh. Bản web chỉ lưu trong phiên hiện tại.
 
-### Máy ảo Android x86_64
+### Chạy Nhịp Ví trên máy ảo Android
 
 Bản cài thử độc lập dùng gói `com.oceanfinance.smoketest`, khóa ký thử và sổ cá nhân riêng. Không cần chạy Metro. Để cập nhật, giữ nguyên khóa ký và dùng `adb install -r`. Không gỡ ứng dụng nếu cần giữ dữ liệu trên máy ảo.
 
-Trong PowerShell, với JDK và Android SDK đã cấu hình, đặt `$env:NHIP_VI_EMULATOR='1'`, `$env:EXPO_PUBLIC_DEMO='0'` và `$env:NODE_ENV='production'`. Khi chưa có thư mục Android, chạy `npx expo prebuild --platform android --no-install`. Từ thư mục dự án, chạy `./android/gradlew.bat -p android :app:assembleRelease "-PreactNativeArchitectures=x86_64"`. APK nằm ở `android/app/build/outputs/apk/release/app-release.apk`. Không dùng bản thử này để phát hành.
+Mở máy ảo trong Android Studio → Device Manager. Sau khi máy khởi động, chạy `npm run android` từ thư mục dự án. Lệnh tự tạo dự án Android nếu chưa có, build APK từ mã hiện tại, kiểm tra quyền và mã gói, cài cập nhật và mở Nhịp Ví. Khi thay đổi mã, chạy lại lệnh này. APK nằm ở `android/app/build/outputs/apk/release/app-release.apk`. Không dùng bản thử này để phát hành.
+
+Trên Windows, lệnh tự tìm SDK và JDK ở vị trí mặc định của Android Studio. Nếu cài ở nơi khác, đặt `ANDROID_HOME` và `JAVA_HOME`. Khi có nhiều máy ảo, chọn máy qua `$env:ANDROID_SERIAL='emulator-5554'` trong PowerShell. Lệnh này chỉ cài trên máy ảo.
+
+Để phát triển với Expo Go và tự tải lại khi sửa mã, dùng `npm run android:expo`. Sổ trong Expo Go và sổ của bản độc lập được lưu riêng.
 
 [Xem video thao tác trên bản web với dữ liệu mẫu](docs/ocean-motion.mp4)
 
@@ -74,7 +78,7 @@ Chọn [gợi ý](docs/ocr.png), đối chiếu số tiền, loại, ngày, ví 
 
 Mỗi lần chỉ lưu một khoản. Nếu ứng dụng đọc sai hoặc không tìm được số tiền, nhập trực tiếp vào biểu mẫu. Hình minh họa trên web dùng văn bản dán.
 
-Để thử OCR trực tiếp, dùng bản dựng mới với `npx expo run:android` hoặc `npx expo run:ios` trên macOS. Đặt mã ứng dụng phù hợp khi Expo yêu cầu.
+Để thử OCR trực tiếp, dùng `npm run android` trên máy ảo hoặc `npx expo run:ios` trên macOS.
 
 Trong Tổng quan hoặc Lịch, [vuốt sang trái](docs/swipe.png) để sửa hoặc xóa. Chọn **Giữ lại** để hủy trong [bảng xác nhận](docs/swipe-confirm.png). Ví mẫu thể hiện biến động trong phiên. Chuyển nội bộ không làm thay đổi ngân sách.
 
