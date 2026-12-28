@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["OceanOcrModule"] },
+  "android": { "modules": ["ocean.ocr.OceanOcrModule"] }
+}

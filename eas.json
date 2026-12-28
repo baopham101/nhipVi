@@ -1,0 +1,9 @@
+{
+  "build": {
+    "production": {
+      "distribution": "store",
+      "android": { "buildType": "app-bundle" },
+      "env": { "EXPO_PUBLIC_DEMO": "0", "NHIP_VI_EMULATOR": "0" }
+    }
+  }
+}

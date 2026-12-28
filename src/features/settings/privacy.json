@@ -1,0 +1,46 @@
+{
+  "title": "Chính sách quyền riêng tư",
+  "name": "Nhịp Ví",
+  "url": "https://baopham101.github.io/nhipVi/privacy.html",
+  "email": "baopg.dev@gmail.com",
+  "updated": "28/12/2026",
+  "sections": [
+    {
+      "heading": "Dữ liệu trong sổ",
+      "text": "Nhịp Ví dùng thông tin bạn nhập về ví, số dư, giao dịch, danh mục, kỳ lương, ngân sách, mục tiêu và lịch nhắc để tính toán và hiển thị báo cáo. Bạn không cần tạo tài khoản. Chuyển tiền giữa các ví chỉ là ghi sổ. Ứng dụng không truy cập tài khoản ngân hàng."
+    },
+    {
+      "heading": "Ảnh và hóa đơn",
+      "text": "Bạn tự chọn ảnh bằng trình chọn của hệ thống. Trên Android, Google ML Kit đọc chữ ngay trên thiết bị. Bạn kiểm tra và xác nhận trước khi lưu. Ảnh đính kèm được sao chép vào vùng lưu trữ riêng của ứng dụng. Ảnh gốc vẫn ở nơi bạn đã chọn."
+    },
+    {
+      "heading": "Dữ liệu kỹ thuật",
+      "text": "Theo tài liệu của Google, ML Kit có thể ghi nhận thông tin thiết bị, phiên bản ứng dụng, mã cài đặt, kích thước ảnh, thời gian xử lý và mã lỗi để phân tích hoạt động và chẩn đoán. Các thông tin kỹ thuật này khác với nội dung hóa đơn. Bản Android phát hành không cấp quyền Internet cho ứng dụng."
+    },
+    {
+      "heading": "Quyền truy cập và bảo mật",
+      "text": "Thông báo tùy chọn có thể hiển thị lời nhắc và mức sử dụng ngân sách trên màn hình khóa. Bạn có thể tắt thông báo trong Cài đặt. Khi bật khóa ứng dụng, thông tin kiểm tra PIN được lưu trong kho bảo mật của hệ điều hành. Nhịp Ví chỉ nhận kết quả xác thực sinh trắc học, không nhận mẫu vân tay hay khuôn mặt. Khóa ứng dụng không mã hóa tệp xuất."
+    },
+    {
+      "heading": "Kết nối và chia sẻ",
+      "text": "Bản Android phát hành lưu sổ trên thiết bị và không yêu cầu quyền Internet. Nhịp Ví không bán dữ liệu, không tích hợp quảng cáo và không tự đồng bộ sổ lên máy chủ. Khi bạn chọn một dịch vụ lưu trữ đám mây qua trình chọn tệp của hệ thống, dịch vụ đó xử lý tệp theo chính sách riêng."
+    },
+    {
+      "heading": "Sao lưu và khôi phục",
+      "text": "Bản sao JSON có thể chứa cả ảnh và ghi chú. Tệp CSV chứa thông tin giao dịch. Các tệp này không được Nhịp Ví mã hóa. Hãy chọn nơi lưu riêng tư. Khôi phục bản sao sẽ thay thế dữ liệu trong sổ sau khi bạn xác nhận."
+    },
+    {
+      "heading": "Trang chính sách trên web",
+      "text": "Khi bạn mở trang chính sách trực tuyến, GitHub Pages ghi lại địa chỉ IP của khách truy cập để bảo vệ dịch vụ. Ứng dụng không gửi nội dung sổ khi mở liên kết. Bạn cũng có thể đọc chính sách ngay trong phần Cài đặt mà không cần mở trình duyệt."
+    },
+    {
+      "id": "delete",
+      "heading": "Lưu giữ và xóa",
+      "text": "Sổ được giữ trên thiết bị cho đến khi bạn xóa dữ liệu. Bạn có thể sửa hoặc xóa từng giao dịch. Để xóa toàn bộ sổ Android, vào Cài đặt hệ thống → Ứng dụng → Nhịp Ví → Bộ nhớ → Xóa dữ liệu. Thao tác này không thể hoàn tác. Hãy tự xóa ảnh gốc và các bản sao đã xuất ở nơi lưu nếu không còn cần."
+    },
+    {
+      "heading": "Liên hệ",
+      "text": "Nếu có câu hỏi về quyền riêng tư hoặc cần hỗ trợ xử lý dữ liệu, hãy gửi email cho Nhịp Ví. Vui lòng không gửi mã PIN, ảnh hóa đơn hay tệp sao lưu."
+    }
+  ]
+}

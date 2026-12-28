@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Nhịp Ví",
+    "slug": "ocean-finance",
+    "icon": "./src/assets/app-icon.png",
+    "web": { "favicon": "./src/assets/app-icon.png" },
+    "version": "0.1.0",
+    "userInterfaceStyle": "automatic",
+    "orientation": "default",
+    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 1 },
+    "ios": { "supportsTablet": true },
+    "plugins": [
+      "expo-font",
+      "expo-notifications",
+      "expo-secure-store",
+      ["expo-local-authentication", {"faceIDPermission":"Dùng Face ID để mở khóa Nhịp Ví."}],
+      "./plugins/withWindowsCmake",
+      "./plugins/withLauncherIcon",
+      "./plugins/withOfflineRelease",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép chọn ảnh để đọc hóa đơn và đính kèm giao dịch.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}
