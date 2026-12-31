@@ -7,6 +7,21 @@ module.exports = ({ config }) => {
   ) {
     throw Error('Production requires the personal ledger and the Play package');
   }
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  if (iosClientId) {
+    if (!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(iosClientId))
+      throw Error('Invalid iOS Google client ID');
+    config = {
+      ...config,
+      plugins: [
+        ...config.plugins,
+        [
+          '@react-native-google-signin/google-signin',
+          { iosUrlScheme: iosClientId.split('.').reverse().join('.') },
+        ],
+      ],
+    };
+  }
   if (process.env.NHIP_VI_EMULATOR !== '1') return config;
   return {
     ...config,

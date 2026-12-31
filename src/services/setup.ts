@@ -1,5 +1,10 @@
 import { cycleFor, validStartDay } from './cycle.ts';
-import { cleanName, walletProblem, type Wallet } from './wallets.ts';
+import {
+  starterWallets,
+  cleanName,
+  walletProblem,
+  type Wallet,
+} from './wallets.ts';
 import type { LedgerData } from '../database/repository.ts';
 import type { Rule } from './budgets.ts';
 
@@ -59,7 +64,9 @@ export function planSetup(data: LedgerData, draft: Setup, today: string) {
       ]
     : [];
   return {
-    accounts: data.accounts.map((w) => (w.id === wallet.id ? wallet : w)),
+    accounts: starterWallets(data.accounts, wallet.id).map((w) =>
+      w.id === wallet.id ? wallet : w,
+    ),
     defaultWalletId: wallet.id,
     day: draft.day,
     budgets,

@@ -1,3 +1,4 @@
+import { NativeAdCard } from '../../components/Advertising';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -268,6 +269,7 @@ export function ReportScreen() {
         compare={() => compare(true)}
       />
       <CategoryBreakdown rows={totals.rows} hidden={hidden} />
+      <NativeAdCard />
       {comparing && <Comparison close={() => compare(false)} />}
     </Page>
   );

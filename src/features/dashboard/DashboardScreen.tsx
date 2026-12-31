@@ -1,3 +1,4 @@
+import { NativeAdCard } from '../../components/Advertising';
 import { SwipeTransaction } from '../transactions/SwipeTransaction';
 import { lookup } from '../../services/categories';
 import { Details } from '../transactions/Details';
@@ -133,6 +134,7 @@ export function DashboardScreen({
         </Action>
       )}
       <BudgetCard data={data} onPress={() => navigation.navigate('Budgets')} />
+      <NativeAdCard />
       <AllocationCard
         data={data}
         onPress={() => navigation.navigate('Reports')}

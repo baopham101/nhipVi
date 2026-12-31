@@ -1,0 +1,232 @@
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Animated,
+  AppState,
+  View,
+} from 'react-native';
+import { useTween, useReducedMotion } from '../../theme/motion';
+import {
+  configured,
+  manageAccount,
+  checkAccount,
+  restoreAccount,
+} from '../../services/googleAccount.native';
+import { publishAccount, useAccount } from '../../services/accountState';
+import {
+  AppButton,
+  Action,
+  AppCard,
+  AppText,
+  styles as s,
+} from '../../components/common';
+import { useColors } from '../../theme/Appearance';
+
+export function AccountSession() {
+  useEffect(() => {
+    if (!configured) return;
+    restoreAccount();
+    void manageAccount('sync');
+    const handle = AppState.addEventListener('change', (state) => {
+      if (state === 'active') checkAccount();
+    });
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') checkAccount();
+    }, 60000);
+    return () => {
+      handle.remove();
+      clearInterval(timer);
+    };
+  }, []);
+  const { notice } = useAccount();
+  return notice ? <AccountNotice key={notice.text} {...notice} /> : null;
+}
+
+function AccountNotice({ text, success }: { text: string; success: boolean }) {
+  const c = useColors();
+  const [visible, setVisible] = useState(true);
+  const progress = useTween(visible ? 1 : 0, 200, false, 0);
+  useEffect(() => {
+    const duration = success ? 2800 : 5000;
+    const hide = setTimeout(() => setVisible(false), duration);
+    const remove = setTimeout(
+      () => publishAccount({ notice: null }),
+      duration + 220,
+    );
+    return () => {
+      clearTimeout(hide);
+      clearTimeout(remove);
+    };
+  }, [success]);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        top: 12,
+        alignSelf: 'center',
+        maxWidth: '92%',
+        zIndex: 100,
+        opacity: progress,
+        transform: [
+          {
+            translateY: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [-14, 0],
+            }),
+          },
+        ],
+      }}
+    >
+      <AppCard
+        style={[
+          s.row,
+          { gap: 10, paddingVertical: 12, borderWidth: 1, borderColor: c.line },
+        ]}
+      >
+        <View
+          style={[
+            s.center,
+            {
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: c.tint,
+            },
+          ]}
+        >
+          <AppText variant="strong" color={success ? c.positive : c.negative}>
+            {success ? '✓' : '!'}
+          </AppText>
+        </View>
+        <AppText
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          variant="value"
+          style={{ flexShrink: 1 }}
+        >
+          {text}
+        </AppText>
+      </AppCard>
+    </Animated.View>
+  );
+}
+
+const stages = {
+  starting: 'Đang đăng nhập…',
+  verifying: 'Đang xác thực tài khoản…',
+  waiting: 'Đang kết nối máy chủ…',
+};
+
+export function AccountCard() {
+  const c = useColors();
+  const reduced = useReducedMotion();
+  const { account, premium, operation, loginStage, message } = useAccount();
+  const busy = !!operation && operation !== 'sync';
+  if (!configured) return null;
+  return (
+    <AppCard style={{ gap: 10 }}>
+      <AppText variant="section">
+        {premium ? 'Nhịp Ví Premium' : 'Tài khoản Nhịp Ví'}
+      </AppText>
+      <AppText variant="detail" color={c.sub}>
+        Đăng nhập để kiểm tra quyền Premium. Sổ được lưu riêng trên thiết bị.
+        Đổi tài khoản không đổi sổ.
+      </AppText>
+      {account ? (
+        <>
+          <AppText selectable variant="caption" color={c.sub}>
+            Mã tài khoản · {account.accountId}
+          </AppText>
+          <AppText variant="value" color={premium ? c.positive : c.ink}>
+            {premium
+              ? 'Không quảng cáo · Không giới hạn ví'
+              : account.plan === 'premium'
+                ? 'Cần kết nối lại để kiểm tra Premium'
+                : 'Gói miễn phí · 2 ví'}
+          </AppText>
+          <View style={[s.row, { gap: 12 }]}>
+            <Action
+              disabled={busy}
+              style={[
+                s.flex,
+                s.center,
+                { minHeight: 46, backgroundColor: c.tint, borderRadius: 12 },
+              ]}
+              onPress={() => manageAccount('refresh')}
+            >
+              <AppText color={c.link} variant="value">
+                Kiểm tra gói
+              </AppText>
+            </Action>
+            <Action
+              disabled={busy}
+              style={[s.flex, s.center, { minHeight: 46 }]}
+              onPress={() => manageAccount('logout')}
+            >
+              <AppText color={c.link} variant="value">
+                Đăng xuất
+              </AppText>
+            </Action>
+          </View>
+          <Action
+            style={[s.center, { minHeight: 44 }]}
+            disabled={busy}
+            onPress={() =>
+              Alert.alert(
+                'Xóa tài khoản Nhịp Ví?',
+                'Tài khoản và quyền Premium trên máy chủ sẽ bị xóa vĩnh viễn. Sổ trên thiết bị và tài khoản Google vẫn được giữ.',
+                [
+                  { text: 'Hủy', style: 'cancel' },
+                  {
+                    text: 'Xóa tài khoản',
+                    style: 'destructive',
+                    onPress: () => void manageAccount('delete'),
+                  },
+                ],
+              )
+            }
+          >
+            <AppText color={c.negative}>Xóa tài khoản Nhịp Ví</AppText>
+          </Action>
+        </>
+      ) : operation === 'login' ? (
+        <>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityState={{ busy: true }}
+            accessibilityLabel={stages[loginStage]}
+            accessibilityLiveRegion="polite"
+            style={[s.button, s.row, { backgroundColor: c.action, gap: 10 }]}
+          >
+            {!reduced && <ActivityIndicator color={c.onAction} />}
+            <AppText
+              variant="strong"
+              color={c.onAction}
+              style={{ flexShrink: 1 }}
+            >
+              {stages[loginStage]}
+            </AppText>
+          </View>
+          {loginStage === 'waiting' && (
+            <AppText variant="detail" color={c.sub}>
+              Máy chủ có thể cần khoảng một phút để khởi động. Bạn vẫn có thể
+              dùng sổ trong lúc chờ.
+            </AppText>
+          )}
+        </>
+      ) : (
+        <AppButton disabled={busy} onPress={() => manageAccount('login')}>
+          Đăng nhập bằng Google
+        </AppButton>
+      )}
+      {((busy && operation !== 'login') || !!message) && (
+        <AppText variant="detail" color={c.sub}>
+          {message || 'Đang xử lý…'}
+        </AppText>
+      )}
+    </AppCard>
+  );
+}

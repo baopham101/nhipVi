@@ -1,5 +1,6 @@
+import { FormInput } from '../../components/KeyboardForm';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import {
   Action,
   AppButton,
@@ -205,7 +206,7 @@ function GoalForm({ goal, adding, save, close }: FormProps) {
           {goal.name} · Còn thiếu {money(goal.target - paid, hidden)}
         </AppText>
       )}
-      <TextInput
+      <FormInput
         accessibilityLabel={label}
         placeholder={
           adding

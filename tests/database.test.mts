@@ -260,6 +260,10 @@ test('first setup writes wallet, cycle, current budget and completion together',
   const plan = planSetup(data, chosenSetup, '2028-03-01')!;
   assert.equal(plan.budgets[0].from, '2028-02-29');
   assert.equal(plan.defaultWalletId, 'bank-a');
+  assert.deepEqual(
+    plan.accounts.map((w) => w.id),
+    ['cash', 'bank-a'],
+  );
   const next = { ...data, ...plan };
   assert.throws(() => saveChanges(db, data, { ...next, day: 32 }, true));
   assert.equal(isSetupComplete(db), false);

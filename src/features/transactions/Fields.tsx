@@ -1,3 +1,4 @@
+import { MonthPicker } from '../../components/MonthPicker';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Action, AppText, Icon, styles as s } from '../../components/common';
@@ -102,69 +103,52 @@ export function DateField({ date, today, choose, planning, label }: DateProps) {
       </Action>
       {offset !== null && (
         <Sheet title={title} close={() => set(null)}>
-          <View style={s.row}>
-            <Action
-              accessibilityLabel="Tháng trước"
-              onPress={() => set(offset - 1)}
-              style={{ padding: 10 }}
-            >
-              <AppText variant="title">‹</AppText>
-            </Action>
-            <AppText variant="strong" style={[s.flex, { textAlign: 'center' }]}>
-              Tháng {p.month}/{p.start.slice(0, 4)}
-            </AppText>
-            <Action
-              accessibilityLabel="Tháng sau"
-              onPress={() => set(offset + 1)}
-              style={{ padding: 10 }}
-            >
-              <AppText variant="title">›</AppText>
-            </Action>
-          </View>
-          <View style={s.row}>
-            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((label) => (
-              <AppText
-                color={c.sub}
-                style={[s.flex, { textAlign: 'center' }]}
-                key={label}
-              >
-                {label}
-              </AppText>
-            ))}
-          </View>
-          {calendarWeeks(p, []).map((week, i) => (
-            <View key={i} style={s.row}>
-              {week.map((d, j) =>
-                d ? (
-                  <Action
-                    accessibilityLabel={dateLabel(d.date)}
-                    key={d.date}
-                    onPress={() => pick(d.date)}
-                    style={[
-                      s.center,
-                      s.flex,
-                      {
-                        minHeight: 41,
-                        borderRadius: 12,
-                        backgroundColor:
-                          d.date === date
-                            ? c.action
-                            : d.date === today
-                              ? c.tint
-                              : c.canvas,
-                      },
-                    ]}
-                  >
-                    <AppText color={d.date === date ? c.onAction : c.ink}>
-                      {Number(d.date.slice(-2))}
-                    </AppText>
-                  </Action>
-                ) : (
-                  <View key={j} style={s.flex} />
-                ),
-              )}
+          <MonthPicker date={p.start} move={(delta) => set(offset + delta)}>
+            <View style={s.row}>
+              {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((label) => (
+                <AppText
+                  color={c.sub}
+                  style={[s.flex, { textAlign: 'center' }]}
+                  key={label}
+                >
+                  {label}
+                </AppText>
+              ))}
             </View>
-          ))}
+            {calendarWeeks(p, []).map((week, i) => (
+              <View key={i} style={s.row}>
+                {week.map((d, j) =>
+                  d ? (
+                    <Action
+                      accessibilityLabel={dateLabel(d.date)}
+                      key={d.date}
+                      onPress={() => pick(d.date)}
+                      style={[
+                        s.center,
+                        s.flex,
+                        {
+                          minHeight: 41,
+                          borderRadius: 12,
+                          backgroundColor:
+                            d.date === date
+                              ? c.action
+                              : d.date === today
+                                ? c.tint
+                                : c.canvas,
+                        },
+                      ]}
+                    >
+                      <AppText color={d.date === date ? c.onAction : c.ink}>
+                        {Number(d.date.slice(-2))}
+                      </AppText>
+                    </Action>
+                  ) : (
+                    <View key={j} style={s.flex} />
+                  ),
+                )}
+              </View>
+            ))}
+          </MonthPicker>
           <Action
             onPress={() => pick(today)}
             style={[s.center, { minHeight: 44 }]}

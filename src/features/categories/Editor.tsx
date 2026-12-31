@@ -1,5 +1,6 @@
+import { FormInput } from '../../components/KeyboardForm';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import {
   Action,
   AppText,
@@ -109,7 +110,7 @@ export function Editor({ initial, close, addChild }: Props) {
         >
           <CategorySymbol icon={item.icon} color={item.color} />
         </View>
-        <TextInput
+        <FormInput
           value={item.name}
           accessibilityLabel="Tên danh mục"
           placeholder="Tên danh mục"

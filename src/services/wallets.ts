@@ -74,12 +74,32 @@ export const defaultWallets: Wallet[] = [
     active: true,
   },
 ];
+export const freeWalletLimit = 2;
+
+// Only use these templates when completing first-run setup. Existing ledgers
+// and restored backups may contain more wallets and must stay intact.
+export function starterWallets(
+  templates: readonly Wallet[],
+  selectedId = cashId,
+) {
+  const companion = selectedId === cashId ? 'bank-a' : cashId;
+  return templates.filter((w) => w.id === selectedId || w.id === companion);
+}
+
+export function walletLimitReached(list: readonly Wallet[], premium = false) {
+  return !premium && list.filter((w) => w.active).length >= freeWalletLimit;
+}
+
 export function walletName(list: readonly Wallet[], id = cashId) {
   return list.find((w) => w.id === id)?.name ?? 'Ví không xác định';
 }
 export const cleanName = (name: string) =>
   name.trim().normalize('NFC').replace(/\s+/g, ' ');
-export function walletProblem(list: readonly Wallet[], item: Wallet) {
+export function walletProblem(
+  list: readonly Wallet[],
+  item: Wallet,
+  premium = false,
+) {
   const name = cleanName(item.name);
   if (!name) return 'Nhập tên ví.';
   if (
@@ -95,6 +115,12 @@ export function walletProblem(list: readonly Wallet[], item: Wallet) {
     (item.initial < 0 && item.kind !== 'credit')
   )
     return 'Số dư ban đầu không hợp lệ.';
+  if (
+    item.active &&
+    !list.some((w) => w.id === item.id && w.active) &&
+    walletLimitReached(list, premium)
+  )
+    return 'Gói miễn phí cho phép dùng cùng lúc 2 ví. Hãy ngừng sử dụng một ví trước khi thêm hoặc bật lại ví khác.';
   if (!item.active && !list.some((w) => w.id !== item.id && w.active))
     return 'Cần giữ ít nhất một ví đang dùng.';
   return '';

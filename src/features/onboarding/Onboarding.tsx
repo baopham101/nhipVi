@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react';
 import {
-  Animated,
-  BackHandler,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TextInput,
-  View,
-} from 'react-native';
+  KeyboardArea,
+  FormScrollView,
+  FormInput,
+} from '../../components/KeyboardForm';
+import { useEffect, useState } from 'react';
+import { Animated, BackHandler, Keyboard, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -210,7 +206,7 @@ function SetupStep({ step, draft, patch, edit }: StepProps) {
               })}
             </View>
             <AppText variant="value">Tên ví</AppText>
-            <TextInput
+            <FormInput
               accessibilityLabel="Tên ví"
               value={draft.name}
               maxLength={40}
@@ -237,8 +233,8 @@ function SetupStep({ step, draft, patch, edit }: StepProps) {
               change={(balance) => patch({ balance })}
             />
             <AppText variant="detail" color={c.sub}>
-              Số dư ban đầu không tính vào thu nhập. Bạn có thể thêm ví và thẻ
-              tín dụng sau.
+              Số dư ban đầu không tính vào thu nhập. Bạn có thể dùng 2 ví miễn
+              phí và chuyển tiền giữa hai ví.
             </AppText>
           </AppCard>
         </>
@@ -380,10 +376,7 @@ export function Onboarding() {
   }
   return (
     <SafeAreaView edges={['bottom']} style={s.flex}>
-      <KeyboardAvoidingView
-        style={s.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardArea style={s.flex}>
         <View style={[s.page, { paddingBottom: 6 }]}>
           <View
             style={[s.row, { justifyContent: 'space-between', minHeight: 48 }]}
@@ -409,7 +402,7 @@ export function Onboarding() {
             <Progress fraction={step / 4} label="Tiến độ thiết lập" />
           )}
         </View>
-        <ScrollView
+        <FormScrollView
           key={step}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={s.page}
@@ -423,7 +416,7 @@ export function Onboarding() {
               go(i);
             }}
           />
-        </ScrollView>
+        </FormScrollView>
         <View style={[s.page, { gap: 6, paddingBottom: 12 }]}>
           {step === 0 && (
             <Action
@@ -454,7 +447,7 @@ export function Onboarding() {
                 : buttons[step]}
           </AppButton>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardArea>
     </SafeAreaView>
   );
 }

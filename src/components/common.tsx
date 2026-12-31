@@ -1,3 +1,4 @@
+import { FormScrollView } from './KeyboardForm';
 import {
   nativeMotion,
   useTween,
@@ -8,7 +9,6 @@ import { useState, type PropsWithChildren } from 'react';
 import {
   Animated,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -267,13 +267,13 @@ export function Page({
 }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
   const c = useColors();
   return (
-    <ScrollView
+    <FormScrollView
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: c.canvas }}
       contentContainerStyle={[styles.page, style]}
     >
       {children}
-    </ScrollView>
+    </FormScrollView>
   );
 }
 export const styles = StyleSheet.create({

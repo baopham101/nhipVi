@@ -6,6 +6,7 @@ import {
   walletName,
   fundingError,
   walletProblem,
+  starterWallets,
   movement,
   defaultWallets,
   sourceWallet,
@@ -99,4 +100,38 @@ test('explicit wallet takes priority over preferred and inactive wallets are ski
   const list = defaultWallets.map((w) => ({ ...w, active: w.id !== 'bank-b' }));
   assert.equal(sourceWallet(list, 'bank-b', false, 'bank-b').id, 'cash');
   assert.equal(sourceWallet(list, 'bank-b', true).id, 'bank-a');
+});
+
+test('free setup pairs cash and the selected wallet and supports internal transfers', () => {
+  for (const choice of ['cash', 'bank-a', 'bank-b', 'digital']) {
+    const wallets = starterWallets(defaultWallets, choice);
+    assert.deepEqual(
+      wallets.map((w) => w.id),
+      ['cash', choice === 'cash' ? 'bank-a' : choice],
+    );
+    const rows = balances(
+      wallets.map((w) => ({ ...w, initial: transfer.amount })),
+      [],
+      demoDate,
+    );
+    assert.equal(
+      fundingError(rows, {
+        ...transfer,
+        wallet: wallets[0].id,
+        destination: wallets[1].id,
+      }),
+      '',
+    );
+  }
+});
+
+test('limit applies only to creation and reactivation, preserving existing wallets', () => {
+  const [a, b, c] = defaultWallets;
+  const archived = { ...c, active: false };
+  assert.ok(walletProblem([a, b], c));
+  assert.ok(walletProblem([a, b, archived], c));
+  assert.equal(walletProblem([a, b, c], { ...c, name: 'Ví cũ' }), '');
+  assert.equal(walletProblem([a, b, c], archived), '');
+  assert.equal(walletProblem([a, { ...b, active: false }, archived], c), '');
+  assert.equal(walletProblem([a], b), '');
 });

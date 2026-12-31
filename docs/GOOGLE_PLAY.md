@@ -61,7 +61,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói dự kiến `com.nhipvi.app`, phiên bản 0.1.0, mã bản dựng 1. Chưa xác nhận khả dụng trong Play Console. Tăng versionCode cho lần tải tiếp theo.
+- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.2.3, mã bản dựng 7. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
 - Trước phát hành, kiểm tra chữ ký và chứng thư, ABI arm64-v8a, target SDK và khả năng chạy trên máy thật. Kiểm tra APK sinh từ AAB bằng `npm run check:apk -- <đường-dẫn-apk> production` với ANDROID_HOME. Công cụ kiểm tra mã gói, cờ debug, quyền thông báo và các quyền bị chặn. Chữ ký và luồng dữ liệu cần kiểm tra riêng.
@@ -70,7 +70,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 ## Hồ sơ cần hoàn tất
 
 - [Chính sách dữ liệu](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en). Chạy `npm run privacy` khi thay đổi nội dung trong src/features/settings/privacy.json. Dùng [URL chính sách](https://baopham101.github.io/nhipVi/privacy.html) trong Play Console. Trang được xuất bản từ thư mục docs trên main. Kiểm tra khi chưa đăng nhập sau mỗi lần thay đổi. Đối chiếu tên nhà phát triển và email với hồ sơ thực tế.
-- [An toàn dữ liệu](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en). Kiểm tra SDK và lưu lượng trên bản ký cuối, gồm [ML Kit](https://developers.google.com/ml-kit/android-data-disclosure), thư viện thông báo và dịch vụ hệ thống. Đối chiếu chẩn đoán, mã cài đặt, thông tin ứng dụng và thiết bị. Không suy ra kết luận cho toàn bộ biểu mẫu từ quyền Internet. Phân biệt dữ liệu sổ xử lý tại máy với việc người dùng chủ động chọn nơi lưu tệp.
+- [An toàn dữ liệu](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en). Kiểm tra SDK và lưu lượng trên bản ký cuối, gồm [Google Mobile Ads](https://developers.google.com/admob/android/privacy/play-data-disclosure), [ML Kit](https://developers.google.com/ml-kit/android-data-disclosure), thư viện thông báo và dịch vụ hệ thống. Đối chiếu chẩn đoán, mã cài đặt, thông tin ứng dụng và thiết bị. Không suy ra kết luận cho toàn bộ biểu mẫu từ quyền Internet. Phân biệt dữ liệu sổ xử lý tại máy với việc người dùng chủ động chọn nơi lưu tệp.
 - [Tính năng tài chính](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en). Mô tả sổ cá nhân, ngân sách, báo cáo và ví ghi chép. Đối chiếu lựa chọn trong biểu mẫu với chức năng thực tế. Không có chức năng giữ tiền, chuyển tiền thật hoặc cho vay.
 - [Ảnh và video](https://support.google.com/googleplay/android-developer/answer/14115180?hl=en). Ứng dụng dùng trình chọn ảnh hệ thống. Kiểm tra manifest của mọi bản được phân phối.
 - Duyệt nhãn hiệu, quyền sử dụng tài sản, biểu tượng, ảnh giới thiệu và ảnh chụp bằng sổ mẫu. Hoàn tất khai báo quảng cáo, phân loại nội dung, đối tượng, quyền truy cập ứng dụng và các bước kiểm thử theo tài khoản Play Console. Chưa gửi biểu mẫu hoặc tải bản dựng lên cửa hàng.
@@ -80,7 +80,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 | Nội dung | Thông tin cần đối chiếu với bản Android ký cuối |
 | --- | --- |
 | Quyền truy cập | Không cần tài khoản hoặc mua hàng. Chọn Dùng thiết lập mặc định để vào sổ. PIN do người dùng tự đặt sau khi mở ứng dụng. |
-| Quảng cáo | Mã nguồn hiện tại không tích hợp quảng cáo. |
+| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.2.3 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
 | Tài chính | Ghi chép tài chính cá nhân, ngân sách và báo cáo. Không truy cập tài khoản ngân hàng, không giữ tiền hay thực hiện giao dịch. |
 | Tài khoản và xóa dữ liệu | Không tạo tài khoản. Người dùng có thể [xóa dữ liệu cục bộ](https://baopham101.github.io/nhipVi/privacy.html#delete). Tệp xuất cần xóa riêng. |
 | An toàn dữ liệu | Kiểm tra riêng hành vi SDK và chuyển tệp do người dùng chọn. Chưa kết luận về thu thập dữ liệu chẩn đoán của SDK khi chưa xác minh bản phân phối. |

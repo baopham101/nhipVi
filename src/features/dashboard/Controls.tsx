@@ -1,6 +1,14 @@
+import { MonthPicker } from '../../components/MonthPicker';
+import { Sheet } from '../../components/Sheet';
+import { FormInput } from '../../components/KeyboardForm';
 import { useState } from 'react';
-import { View, TextInput } from 'react-native';
-import { Action, AppText, styles as s } from '../../components/common';
+import { View } from 'react-native';
+import {
+  Action,
+  AppButton,
+  AppText,
+  styles as s,
+} from '../../components/common';
 import { useColors } from '../../theme/Appearance';
 import { cycleFor, dateLabel } from '../../services/cycle';
 import { money } from '../../services/ledger';
@@ -10,7 +18,13 @@ export function PeriodControls({ monthly = false }: { monthly?: boolean }) {
   const c = useColors();
   const dispatch = useAppDispatch();
   const { today, day, offset } = useSession((s) => s);
+  const [jump, setJump] = useState<number | null>(null);
   const period = cycleFor(today, monthly ? 1 : day, offset);
+  const preview = cycleFor(today, monthly ? 1 : day, jump ?? offset);
+  function apply(value: number) {
+    dispatch(actions.changePeriod(value - offset));
+    setJump(null);
+  }
   return (
     <View style={s.row}>
       <Action
@@ -22,21 +36,12 @@ export function PeriodControls({ monthly = false }: { monthly?: boolean }) {
           ‹
         </AppText>
       </Action>
-      <Action
-        style={[s.flex, s.center]}
-        onPress={() => dispatch(actions.changePeriod(-offset))}
-      >
+      <Action style={[s.flex, s.center]} onPress={() => setJump(offset)}>
         <AppText variant="value">
           {dateLabel(period.start)} – {dateLabel(period.end)}
         </AppText>
         <AppText variant="caption" color={c.link}>
-          {monthly
-            ? offset
-              ? 'Về tháng này'
-              : 'Tháng này'
-            : offset
-              ? 'Về kỳ này'
-              : 'Kỳ lương này'}
+          {monthly ? 'Chọn tháng và năm' : 'Chọn kỳ lương'}
         </AppText>
       </Action>
       <Action
@@ -48,6 +53,29 @@ export function PeriodControls({ monthly = false }: { monthly?: boolean }) {
           ›
         </AppText>
       </Action>
+      {jump !== null && (
+        <Sheet
+          title={monthly ? 'Chọn tháng và năm' : 'Chọn kỳ lương'}
+          close={() => setJump(null)}
+        >
+          <MonthPicker
+            date={preview.end}
+            move={(delta) => setJump(jump + delta)}
+          />
+          <AppText style={{ textAlign: 'center' }} variant="value">
+            {dateLabel(preview.start)} – {dateLabel(preview.end)}
+          </AppText>
+          <AppButton onPress={() => apply(jump)}>Áp dụng</AppButton>
+          <Action
+            style={[s.center, { minHeight: 44 }]}
+            onPress={() => apply(0)}
+          >
+            <AppText color={c.link} variant="value">
+              {monthly ? 'Về tháng này' : 'Về kỳ này'}
+            </AppText>
+          </Action>
+        </Sheet>
+      )}
     </View>
   );
 }
@@ -70,7 +98,7 @@ export function CurrencyInput({
   return (
     <View style={{ gap: 4 }}>
       <AppText variant="value">{label} (đ)</AppText>
-      <TextInput
+      <FormInput
         accessibilityLabel={label}
         onFocus={() => focus(true)}
         onBlur={() => focus(false)}

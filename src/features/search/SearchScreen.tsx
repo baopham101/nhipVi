@@ -1,3 +1,4 @@
+import { KeyboardArea } from '../../components/KeyboardForm';
 import { colors, darkColors, type Palette } from '../../theme';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
@@ -65,7 +66,7 @@ export function SearchScreen({
       edges={['bottom']}
       style={[s.flex, { backgroundColor: c.canvas }]}
     >
-      <View style={[s.flex, styles.wrap]}>
+      <KeyboardArea style={[s.flex, styles.wrap]}>
         <View style={s.row}>
           <Action
             accessibilityLabel="Quay lại"
@@ -242,7 +243,7 @@ export function SearchScreen({
             </View>
           )}
         />
-      </View>
+      </KeyboardArea>
       {editing && (
         <FiltersSheet
           initial={filters}

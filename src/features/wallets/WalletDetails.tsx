@@ -1,3 +1,4 @@
+import { usePremium } from '../../services/accountState';
 import { useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -14,6 +15,7 @@ import {
   kinds,
   movement,
   walletProblem,
+  freeWalletLimit,
   walletName,
   type Wallet,
 } from '../../services/wallets';
@@ -35,13 +37,14 @@ export function WalletDetails({
   close,
   dismiss,
 }: Props) {
+  const premium = usePremium();
   const c = useColors();
   const { hidden, entries, accounts, schedules, today } = useSession((s) => s);
   const dispatch = useAppDispatch();
   const [confirm, ask] = useState(false);
   const [selected, select] = useState<Entry | null>(null);
   const updated = { ...item, active: !item.active };
-  const error = walletProblem(accounts, updated);
+  const error = walletProblem(accounts, updated, premium);
   const rows = entries
     .filter((e) => movement(e, item.id) !== 0)
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -69,6 +72,13 @@ export function WalletDetails({
         <AppText>
           Ví sẽ ẩn khi nhập giao dịch mới. Số dư và lịch sử vẫn được giữ lại.
         </AppText>
+        {!premium &&
+          accounts.filter((w) => w.active).length > freeWalletLimit && (
+            <AppText color={c.amber}>
+              Sổ này có hơn 2 ví đang dùng. Nếu ngừng ví này, bạn chỉ có thể bật
+              lại khi còn một ví đang dùng.
+            </AppText>
+          )}
         {!!pending && (
           <AppText color={c.amber}>
             Có {pending} lịch liên quan. Cần đổi ví hoặc bật lại ví trước khi

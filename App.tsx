@@ -1,3 +1,4 @@
+import { AccountSession } from './src/features/settings/AccountCard';
 import { Launch } from './src/features/onboarding/Launch';
 import { Onboarding } from './src/features/onboarding/Onboarding';
 import { MotionProvider } from './src/theme/motion';
@@ -102,7 +103,10 @@ function Ledger() {
     setupPending ? (
       <Onboarding />
     ) : (
-      <Navigation />
+      <>
+        <AccountSession />
+        <Navigation />
+      </>
     )
   ) : (
     <ActivityIndicator accessibilityLabel="Đang tải" color={colors.primary} />

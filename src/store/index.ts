@@ -1,3 +1,4 @@
+import { hasPremium } from '../services/accountState';
 import { planSetup, type Setup } from '../services/setup';
 import { validGoal } from '../services/savings';
 import type { Goal } from '../services/savings.ts';
@@ -7,6 +8,7 @@ import { openLedger, commitLedger, persistent } from '../database/local';
 
 import {
   defaultWallets,
+  starterWallets,
   cleanName,
   walletProblem,
   type Wallet,
@@ -100,7 +102,7 @@ const session = createSlice({
         const plan = planSetup(state, payload, state.today);
         if (!plan) return;
         Object.assign(state, plan);
-      }
+      } else state.accounts = starterWallets(state.accounts);
       state.setupPending = false;
     },
     saveGoal(state, { payload }: PayloadAction<Goal>) {
@@ -127,7 +129,6 @@ const session = createSlice({
     },
     saveWallet(state, action: PayloadAction<Wallet>) {
       const wallet = action.payload;
-      if (walletProblem(state.accounts, wallet)) return;
       if (!wallet.active && state.defaultWalletId === wallet.id)
         state.defaultWalletId = '';
       const i = state.accounts.findIndex((w) => w.id === wallet.id);
@@ -191,8 +192,8 @@ const session = createSlice({
           makeSchedule({ ...entry, id: 'schedule-' + entry.id, images: [] }, 1),
         );
         if (next) state.schedules.push(next);
+        state.offset = offsetFor(state.today, entry.date, state.day);
       } else state.entries[index] = entry;
-      state.offset = offsetFor(state.today, entry.date, state.day);
     },
     saveSchedule(state, action: PayloadAction<Schedule>) {
       const item = action.payload;
@@ -274,6 +275,11 @@ export function initializeStore() {
 export function applyChange(action: UnknownAction) {
   if (!ready) return false;
   const prev = store.getState().session;
+  if (
+    session.actions.saveWallet.match(action) &&
+    walletProblem(prev.accounts, action.payload, hasPremium())
+  )
+    return false;
   const next = session.reducer(prev, action);
   if (prev === next) return true;
   let saved = next;

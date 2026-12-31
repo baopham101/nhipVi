@@ -4,9 +4,25 @@ Nhịp Ví giúp bạn ghi thu chi, theo dõi nhiều ví và quản lý ngân s
 
 [Chính sách quyền riêng tư](https://baopham101.github.io/nhipVi/privacy.html) · [Hướng dẫn xóa dữ liệu](https://baopham101.github.io/nhipVi/privacy.html#delete) · [Hỗ trợ](mailto:baopg.dev@gmail.com)
 
+### Đăng nhập và quyền Premium
+
+Xem [cấu hình Google OAuth, Spring Boot và PostgreSQL](https://github.com/baopham101/nhipVi_BE#readme). Đăng nhập tùy chọn. Sổ tài chính nằm trên thiết bị.
+
 ### Chuẩn bị Google Play
 
 [Hồ sơ Android](docs/GOOGLE_PLAY.md) ghi lại mã gói, thông tin cửa hàng và các bước kiểm tra trước phát hành. Dùng `npm run privacy` để tạo lại [trang chính sách](docs/privacy.html). Sau khi thay đổi danh sách quyền trên dự án Android máy ảo đã tạo, chạy `node plugins/withOfflineRelease.js` trước khi build release, rồi kiểm tra bằng `npm run check:apk -- android/app/build/outputs/apk/release/app-release.apk emulator` với ANDROID_HOME đã đặt.
+
+### Quảng cáo mẫu
+
+Cài bản native mới rồi mở Tiện ích → Cài đặt → Quảng cáo thử nghiệm. Công tắc mặc định tắt. Bật để thử thẻ sau Ngân sách ở Tổng quan và cuối các trang Báo cáo, Tiện ích. Khi không tải được quảng cáo, thẻ được ẩn. Web và Expo Go không hiển thị quảng cáo. Dùng `npm run android` để cập nhật cấu hình Android trên máy ảo.
+
+Bản này chỉ dùng mã mẫu Google và không tạo doanh thu. Trước khi dùng quảng cáo thật cần đăng ký ứng dụng và đơn vị quảng cáo, hoàn thiện quy trình đồng ý theo khu vực với Google UMP, kiểm tra dữ liệu SDK và cập nhật chính sách công khai cùng khai báo Play Console.
+
+### Hai ví miễn phí
+
+Từ 0.2.1, sổ mới có Tiền mặt và ví được chọn khi thiết lập. Nếu chọn Tiền mặt hoặc dùng thiết lập mặc định, ví còn lại là Tài khoản A. Bạn có thể đổi tên từng ví và chuyển tiền giữa hai ví. Chuyển nội bộ giữ nguyên tổng thu chi.
+
+Hạn mức áp dụng khi thêm hoặc bật lại ví. Ví đã ngừng vẫn giữ số dư và lịch sử. Sổ cũ và bản khôi phục có hơn hai ví đang dùng giữ nguyên các ví đó. Nếu ngừng sử dụng một ví, bạn cần còn dưới hai ví đang dùng mới có thể bật lại.
 
 ### Lần đầu mở ứng dụng
 

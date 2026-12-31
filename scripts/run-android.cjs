@@ -80,7 +80,22 @@ function main() {
   if (!['x86_64', 'arm64-v8a', 'x86', 'armeabi-v7a'].includes(abi))
     throw Error('Máy ảo chưa sẵn sàng hoặc kiến trúc không hỗ trợ.');
   console.log('Đang tạo bản Nhịp Ví độc lập cho', serial, abi);
-  if (!existsSync(android)) {
+  function verifyPackage() {
+    const gradle = readFileSync(join(android, 'app', 'build.gradle'), 'utf8');
+    if (gradle.match(/\bapplicationId\s*=?\s*['"]([^'"]+)['"]/)?.[1] !== pkg)
+      throw Error(
+        'Mã gói Android hiện tại không phải bản máy ảo. Đã dừng để giữ nguyên cấu hình.',
+      );
+  }
+  if (existsSync(android)) verifyPackage();
+  const manifest = join(android, 'app/src/main/AndroidManifest.xml');
+  if (
+    !existsSync(android) ||
+    (existsSync(manifest) &&
+      !readFileSync(manifest, 'utf8').includes(
+        'com.google.android.gms.ads.APPLICATION_ID',
+      ))
+  ) {
     run(process.execPath, [
       require.resolve('expo/bin/cli'),
       'prebuild',
@@ -89,11 +104,7 @@ function main() {
       '--no-install',
     ]);
   }
-  const gradle = readFileSync(join(android, 'app', 'build.gradle'), 'utf8');
-  if (gradle.match(/\bapplicationId\s*=?\s*['"]([^'"]+)['"]/)?.[1] !== pkg)
-    throw Error(
-      'Mã gói Android hiện tại không phải bản máy ảo. Đã dừng để giữ nguyên cấu hình.',
-    );
+  verifyPackage();
   run(process.execPath, ['plugins/withOfflineRelease.js']);
   const args = [
     ':app:assembleRelease',

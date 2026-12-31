@@ -1,5 +1,6 @@
+import { FormInput } from '../../components/KeyboardForm';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import { Action, AppText, styles as s } from '../../components/common';
 import { useColors } from '../../theme/Appearance';
@@ -66,7 +67,7 @@ export function PhotoSuggestions({ images, apply }: Props) {
             Bản này chưa đọc trực tiếp được ảnh. Bạn có thể dán nội dung hóa đơn
             để lấy gợi ý.
           </AppText>
-          <TextInput
+          <FormInput
             multiline
             maxLength={4000}
             value={text}

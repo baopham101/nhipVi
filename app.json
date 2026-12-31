@@ -4,13 +4,21 @@
     "slug": "ocean-finance",
     "icon": "./src/assets/app-icon.png",
     "web": { "favicon": "./src/assets/app-icon.png" },
-    "version": "0.1.0",
+    "version": "0.2.3",
     "userInterfaceStyle": "automatic",
     "orientation": "default",
-    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 1 },
+    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 7 },
     "ios": { "supportsTablet": true },
     "plugins": [
       "expo-font",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ],
       "expo-notifications",
       "expo-secure-store",
       ["expo-local-authentication", {"faceIDPermission":"Dùng Face ID để mở khóa Nhịp Ví."}],

@@ -33,6 +33,7 @@ console.log(
 );
 if (
   pkg !== expected ||
+  !permissions.includes('android.permission.INTERNET') ||
   !permissions.includes('android.permission.DETECT_SCREEN_CAPTURE') ||
   !permissions.includes('android.permission.POST_NOTIFICATIONS') ||
   report.includes('application-debuggable')

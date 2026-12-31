@@ -1,3 +1,4 @@
+import { KeyboardArea, FormScrollView } from './KeyboardForm';
 import { useLocked } from '../features/security/LockContext';
 import {
   Animated,
@@ -6,8 +7,6 @@ import {
   Modal,
   View,
   Pressable,
-  ScrollView,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { nativeMotion, easeOut, useReducedMotion } from '../theme/motion';
@@ -116,9 +115,8 @@ export function Sheet({
       animationType="none"
       onRequestClose={dismiss}
     >
-      <KeyboardAvoidingView
+      <KeyboardArea
         pointerEvents={closing ? 'none' : 'auto'}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={[styles.flex, { justifyContent: 'flex-end' }]}
       >
         <Animated.View
@@ -191,7 +189,7 @@ export function Sheet({
               </Action>
             </View>
           </View>
-          <ScrollView
+          <FormScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
               paddingHorizontal: 20,
@@ -200,9 +198,9 @@ export function Sheet({
             }}
           >
             {children}
-          </ScrollView>
+          </FormScrollView>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </KeyboardArea>
     </Modal>
   );
 }

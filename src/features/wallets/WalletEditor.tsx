@@ -1,5 +1,7 @@
+import { usePremium } from '../../services/accountState';
+import { FormInput } from '../../components/KeyboardForm';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import {
   AppText,
   Action,
@@ -27,12 +29,13 @@ interface Props {
   close: () => void;
 }
 export function WalletEditor({ initial, change, close }: Props) {
+  const premium = usePremium();
   const c = useColors();
   const accounts = useSession((s) => s.accounts);
   const existing = accounts.some((w) => w.id === initial.id);
   const dispatch = useAppDispatch();
   const [item, set] = useState(initial);
-  const error = walletProblem(accounts, item);
+  const error = walletProblem(accounts, item, premium);
   const credit = item.kind === 'credit';
   const palette = [
     swatches.primary,
@@ -52,7 +55,7 @@ export function WalletEditor({ initial, change, close }: Props) {
     <>
       <View style={[s.row, { gap: 12 }]}>
         <WalletIcon icon={item.icon} color={item.color} />
-        <TextInput
+        <FormInput
           accessibilityLabel="Tên ví"
           maxLength={36}
           placeholder="Tên ví"

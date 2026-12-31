@@ -1,3 +1,4 @@
+import { KeyboardArea, FormInput } from '../../components/KeyboardForm';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { balances, fundingError, sourceWallet } from '../../services/wallets';
 
@@ -9,13 +10,7 @@ import {
   reminderDays,
 } from '../../services/recurring';
 import { useState } from 'react';
-import {
-  View,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  Keyboard,
-} from 'react-native';
+import { View, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useIsFocused } from '@react-navigation/native';
@@ -163,11 +158,26 @@ function Form({ route, navigation }: Props) {
     show(false);
     finish(true);
   }
-  function exit() {
-    if (route.params?.fromWallets) navigation.goBack();
-    else navigation.navigate('Dashboard');
-  }
-  if (saved)
+  if (saved) {
+    // The tab navigator keeps the source screen mounted, including its filters.
+    const state = navigation.getState();
+    const previous = state.history.at(-2);
+    const source =
+      previous?.type === 'route'
+        ? state.routes.find((r) => r.key === previous.key)?.name
+        : undefined;
+    const destinations: Partial<Record<keyof Tabs, string>> = {
+      Calendar: 'Về Lịch',
+      Wallets: 'Về Quản lý ví',
+      Search: 'Về tìm kiếm',
+      Dashboard: 'Về Tổng quan',
+    };
+    const backLabel = destinations[source ?? 'Dashboard'] ?? 'Quay lại';
+    const exit = () =>
+      navigation.canGoBack()
+        ? navigation.goBack()
+        : navigation.navigate('Dashboard');
+
     return (
       <Page>
         <AppCard style={[s.center, { gap: 16, paddingVertical: 32 }]}>
@@ -180,9 +190,7 @@ function Form({ route, navigation }: Props) {
             {storageLabel}
           </AppText>
         </AppCard>
-        <AppButton onPress={exit}>
-          {route.params?.fromWallets ? 'Về Quản lý ví' : 'Về Tổng quan'}
-        </AppButton>
+        <AppButton onPress={exit}>{backLabel}</AppButton>
         <Action
           style={[s.center, { minHeight: 48 }]}
           onPress={() => {
@@ -199,12 +207,10 @@ function Form({ route, navigation }: Props) {
         </Action>
       </Page>
     );
+  }
   return (
     <SafeAreaView edges={['bottom']} style={s.flex}>
-      <KeyboardAvoidingView
-        style={s.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardArea style={s.flex}>
         <Page style={{ gap: 10, paddingBottom: 16 }}>
           <View style={s.row}>
             <AppText variant="title" style={s.flex}>
@@ -304,7 +310,7 @@ function Form({ route, navigation }: Props) {
                   />
                 )}
                 {(!original || planning) && d.frequency === 'Tùy chỉnh' && (
-                  <TextInput
+                  <FormInput
                     accessibilityLabel="Số ngày lặp lại"
                     keyboardType="number-pad"
                     style={[typography.body, { padding: 12, color: c.ink }]}
@@ -339,7 +345,7 @@ function Form({ route, navigation }: Props) {
                     </AppText>
                   )
                 )}
-                <TextInput
+                <FormInput
                   accessibilityLabel={
                     planning ? 'Tên khoản định kỳ' : 'Ghi chú'
                   }
@@ -415,7 +421,7 @@ function Form({ route, navigation }: Props) {
             </Action>
           </Sheet>
         )}
-      </KeyboardAvoidingView>
+      </KeyboardArea>
     </SafeAreaView>
   );
 }

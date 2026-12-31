@@ -1,3 +1,5 @@
+import { AccountCard } from './AccountCard';
+import { AdPreference } from '../../components/Advertising';
 import { Brand } from '../../components/Brand';
 import { PrivacyInfo } from './PrivacyInfo';
 import { ThemePicker } from './ThemePicker';
@@ -185,6 +187,7 @@ export function SettingsScreen({
             />
           </View>
         </AppCard>
+        <AccountCard />
         <SecurityControl />
         <ReminderControl />
         <DataControls />
@@ -199,6 +202,7 @@ export function SettingsScreen({
           <AppText variant="detail" color={c.sub}>
             Tiếng Việt · VND · Giờ Việt Nam (UTC+7)
           </AppText>
+          <AdPreference />
           <PrivacyInfo />
         </AppCard>
       </Page>

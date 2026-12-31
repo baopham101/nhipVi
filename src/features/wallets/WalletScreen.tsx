@@ -1,3 +1,4 @@
+import { usePremium } from '../../services/accountState';
 import { colors as swatches } from '../../theme';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -21,6 +22,8 @@ import { money } from '../../services/ledger';
 import { dateLabel } from '../../services/cycle';
 import {
   balances,
+  freeWalletLimit,
+  walletLimitReached,
   kinds,
   walletTotals,
   type Wallet,
@@ -32,10 +35,12 @@ type Panel = { type: 'details' | 'edit'; id: string };
 export function WalletScreen({
   navigation,
 }: BottomTabScreenProps<Tabs, 'Wallets'>) {
+  const premium = usePremium();
   const c = useColors();
   const { accounts, entries, today, hidden } = useSession((s) => s);
   const dispatch = useAppDispatch();
   const [panel, set] = useState<Panel | null>(null);
+  const [showLimit, setShowLimit] = useState(false);
   const [inactive, filter] = useState(false);
   const all = balances(accounts, entries, today);
   const { net, assets, debt } = walletTotals(all);
@@ -124,6 +129,17 @@ export function WalletScreen({
             ))}
           </View>
         </OceanCard>
+        <AppText variant="caption" color={c.sub}>
+          {premium
+            ? 'Premium · Không giới hạn ví'
+            : active.length > freeWalletLimit
+              ? 'Bạn vẫn có thể dùng các ví cũ. Gói miễn phí giới hạn 2 ví khi thêm hoặc bật lại ví.'
+              : 'Gói miễn phí · Đang dùng ' +
+                active.length +
+                '/' +
+                freeWalletLimit +
+                ' ví'}
+        </AppText>
         <AppCard style={{ paddingHorizontal: 6, paddingVertical: 6 }}>
           <View style={s.row}>
             {[
@@ -224,7 +240,11 @@ export function WalletScreen({
             s.flex,
             { minHeight: 52, backgroundColor: c.sky, borderRadius: 12 },
           ]}
-          onPress={() => set({ type: 'edit', id: '' })}
+          onPress={() =>
+            walletLimitReached(accounts, premium)
+              ? setShowLimit(true)
+              : set({ type: 'edit', id: '' })
+          }
         >
           <AppText variant="value" color={c.link}>
             ＋ Thêm ví
@@ -234,6 +254,26 @@ export function WalletScreen({
           Chuyển giữa ví
         </AppButton>
       </View>
+      {showLimit && (
+        <Sheet title="Giới hạn ví miễn phí" close={() => setShowLimit(false)}>
+          <AppText>
+            Gói miễn phí cho phép dùng cùng lúc 2 ví và chuyển tiền giữa hai ví.
+          </AppText>
+          <AppText color={c.sub}>
+            Bạn có thể đổi tên ví hiện có. Để thêm ví mới, hãy chọn “Ngừng sử
+            dụng” trong chi tiết ví cho đến khi còn một ví đang dùng. Số dư và
+            lịch sử vẫn được giữ lại.
+          </AppText>
+          <AppButton
+            onPress={() => {
+              filter(false);
+              setShowLimit(false);
+            }}
+          >
+            Xem ví đang dùng
+          </AppButton>
+        </Sheet>
+      )}
       {panel && (
         <Sheet
           title={
