@@ -1,11 +1,18 @@
 import { useSyncExternalStore } from 'react';
 import { accountClock } from './accountClock';
-import { premiumValid, type CachedAccount } from './entitlement';
+import {
+  demoValid,
+  type DemoSession,
+  premiumValid,
+  type CachedAccount,
+} from './entitlement';
 
 export type AccountCommand = 'login' | 'logout' | 'refresh' | 'delete' | 'sync';
 export type PremiumCompletion = 'purchased' | 'restored';
 interface Snapshot {
   completion: PremiumCompletion | null;
+  demo: DemoSession | null;
+  demoPending: boolean;
   account: CachedAccount | null;
   operation: AccountCommand | null;
   loginStage: 'starting' | 'verifying' | 'waiting';
@@ -15,6 +22,8 @@ interface Snapshot {
 }
 let snapshot: Snapshot = {
   completion: null,
+  demo: null,
+  demoPending: false,
   account: null,
   operation: null,
   loginStage: 'starting',
@@ -27,11 +36,15 @@ export function getAccount() {
   return snapshot;
 }
 export function hasPremium() {
-  return !!snapshot.account && premiumValid(snapshot.account, accountClock());
+  return snapshot.account
+    ? premiumValid(snapshot.account, accountClock())
+    : demoValid(snapshot.demo, accountClock());
 }
 export function publishAccount(change: Partial<Omit<Snapshot, 'premium'>>) {
   const next = { ...snapshot, ...change };
-  next.premium = !!next.account && premiumValid(next.account, accountClock());
+  const now = accountClock();
+  if (next.account || !demoValid(next.demo, now)) next.demo = null;
+  next.premium = next.account ? premiumValid(next.account, now) : !!next.demo;
   if (!next.premium || next.account?.accountId !== snapshot.account?.accountId)
     next.completion = null;
   snapshot = next;

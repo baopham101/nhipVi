@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseAccount,
+  demoSession,
+  demoValid,
   premiumValid,
   membership,
   apiEndpoint,
@@ -98,4 +100,16 @@ test('legacy or damaged clock snapshots require verification', () => {
   for (const clock of [undefined, at(-2000), at(NaN), at(Infinity)])
     assert.equal(premiumValid({ ...account, clock }, at(0)), false);
   assert.equal(premiumValid(account, at(NaN)), false);
+});
+
+test('demo sessions require exact grants and expire without a Google entitlement', () => {
+  const grant = { mode: 'demo', seconds: 14400 };
+  const session = demoSession(grant, at(0));
+  assert.equal(demoValid(session, at(14399999)), true);
+  assert.equal(demoValid(session, at(14400000)), false);
+  assert.equal(demoValid(session, at(-1)), false);
+  assert.equal(demoValid(session, { ...at(100), boot: 'other' }), false);
+  assert.equal(demoValid(null, at(0)), false);
+  assert.throws(() => demoSession({ ...grant, seconds: 86400 }, at(0)));
+  assert.throws(() => demoSession({ plan: 'premium' }, at(0)));
 });

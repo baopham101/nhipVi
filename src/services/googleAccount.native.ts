@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import {
   apiEndpoint,
   elapsedSinceCheck,
+  demoSession,
   parseAccount,
   type CachedAccount,
 } from './entitlement';
@@ -213,6 +214,7 @@ async function request(
 let active: AbortController | undefined;
 export async function manageAccount(command: AccountCommand) {
   const { account, operation } = getAccount();
+  if (getAccount().demo || getAccount().demoPending) return;
   const login = command === 'login';
   const silent = command === 'sync';
   if (!configured || Boolean(account) === login) return;
@@ -327,4 +329,47 @@ export function checkAccount() {
       (!active && account.plan === 'premium'))
   )
     void manageAccount('sync');
+}
+
+export async function startDemo(code: string) {
+  const state = getAccount();
+  if (
+    !configured ||
+    !endpoint ||
+    state.operation ||
+    state.account ||
+    state.demoPending ||
+    state.demo
+  )
+    return;
+  if (!/^[0-9a-f]{32}$/.test(code))
+    return 'Vui lòng nhập đủ 32 ký tự của mã Demo.';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90000);
+  publishAccount({ demoPending: true, message: '', notice: null });
+  try {
+    const response = await fetch(endpoint.slice(0, -3) + '/demo', {
+      method: 'POST',
+      headers: { Authorization: 'Demo ' + code },
+      credentials: 'omit',
+      redirect: 'error',
+      signal: controller.signal,
+    });
+    if (response.status === 429)
+      return 'Bạn đã thử nhiều lần. Vui lòng chờ một phút.';
+    if (response.status === 401)
+      return 'Mã Demo không đúng. Vui lòng kiểm tra lại.';
+    if (!response.ok) return 'Chưa mở được phiên Demo. Vui lòng thử lại sau.';
+    const demo = demoSession(await response.json(), accountClock());
+    if (!getAccount().account)
+      publishAccount({
+        demo,
+        notice: { text: 'Đã mở Premium Demo', success: true },
+      });
+  } catch {
+    return 'Không thể xác minh mã Demo. Kiểm tra mạng và thử lại.';
+  } finally {
+    clearTimeout(timer);
+    publishAccount({ demoPending: false });
+  }
 }

@@ -29,7 +29,8 @@ export const store: StoreClient | null = native
   : null;
 let running = false;
 export async function purchase(offer?: Offer, visible = () => true) {
-  if (!store) return 'disabled';
+  if (!store || getAccount().demo || getAccount().demoPending)
+    return 'disabled';
   if (running) return 'busy';
   running = true;
   try {

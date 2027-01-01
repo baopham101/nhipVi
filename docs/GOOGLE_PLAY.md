@@ -1,16 +1,16 @@
 # Nhịp Ví trên Google Play
 
-## 1.0.0 (18) · Trước khi gửi duyệt
+## 1.0.0 (19) · Trước khi gửi duyệt
 
 1. Kiểm tra Dashboard → Production access. Với [tài khoản cá nhân tạo sau 13/11/2023](https://support.google.com/googleplay/android-developer/answer/14151465), cần tối thiểu 12 người tham gia thử nghiệm kín liên tục 14 ngày và đăng ký quyền phát hành. Internal testing không thay thế bước này.
-2. Hoàn tất App content theo bảng bên dưới. Trong App access, cấp quyền xem Premium cho tài khoản xét duyệt riêng. Dán hướng dẫn tiếng Anh bên dưới vào phần hướng dẫn, cung cấp thông tin truy cập riêng qua Play Console.
+2. Hoàn tất App content theo bảng bên dưới. Trong App access, chọn Yes và nhập mã Demo vào trường Password, để trống Username. Dán hướng dẫn tiếng Anh bên dưới vào phần hướng dẫn, cung cấp thông tin truy cập riêng qua Play Console.
 3. Kiểm tra [website](https://baopham101.github.io/nhipVi/) và chính sách khi không đăng nhập. Đối chiếu [app-ads.txt](app-ads.txt) với đoạn mã từ AdMob. [Google yêu cầu](https://support.google.com/admob/answer/9363762) tệp tại https://baopham101.github.io/app-ads.txt nếu dùng website trên. Chỉ đặt trong /nhipVi/ chưa đủ.
 4. Trước khi kiểm thử bản này, đăng ký thiết bị thử trong AdMob hoặc giữ quảng cáo tắt. Không bấm quảng cáo thật. Kiểm tra nâng cấp từ bản 17, sổ cũ, đăng nhập, quyền Premium, ngoại tuyến, nhập ảnh, sao lưu, thông báo và xóa tài khoản trên sổ thử. Đọc Pre-launch report và xử lý lỗi trước khi công khai.
 5. Kiểm tra Việt Nam, giá gói, tên, ảnh và ghi chú. Chỉ chuyển bản đã kiểm tra sang Production sau khi được duyệt phát hành. Liên kết cửa hàng trong AdMob và xác minh app-ads.txt khi ứng dụng có trang công khai.
 
 ### Hướng dẫn xét duyệt bằng tiếng Anh
 
-On first launch, tap “Dùng thiết lập mặc định” to open a local ledger. No bank account or PIN is required. To review Premium, open “Tiện ích” → “Cài đặt” → “Đăng nhập bằng Google” with the dedicated review account provided in App access. Return to “Tiện ích” → “Nhịp Ví Premium” to check access. No purchase is needed with the pre-authorized review account. The ledger is local. Use sample entries only.
+On first launch, choose “Dùng thiết lập mặc định”. Open “Tiện ích” → “Cài đặt” → “Dùng mã Demo”. Paste the password provided above into “Mã Demo” and tap “Mở phiên Demo”. No username, Google sign-in or purchase is needed. Allow up to 90 seconds for verification. Premium lasts four hours or until the app process exits. Reuse the same code to sign in again. Use sample data only.
 
 ### Ghi chú phát hành tiếng Việt
 
@@ -83,7 +83,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói `com.nhipvi.app`, ứng viên phát hành 1.0.0, mã bản dựng 18, profile play-public. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Mã gói `com.nhipvi.app`, ứng viên phát hành 1.0.0, mã bản dựng 19, profile play-public. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
 - Từ bản 9, Tổng quan kiểm tra bản cập nhật qua Google Play khi mở ứng dụng và khi quay lại sau ít nhất 15 phút. Chọn **Để sau** chỉ ẩn thông báo cho mã bản dựng đó. Trong **Cài đặt**, người dùng vẫn có thể kiểm tra thủ công. Để thử, cài bản 9 từ Play rồi phân phối một bản có mã lớn hơn cho cùng tài khoản thử nghiệm.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
@@ -102,7 +102,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 | Nội dung | Thông tin cần đối chiếu với bản Android ký cuối |
 | --- | --- |
-| Quyền truy cập | Có phần hạn chế. Chọn Dùng thiết lập mặc định để ghi sổ miễn phí. Premium cần đăng nhập Google và quyền đã cấp. Cung cấp hướng dẫn và tài khoản xét duyệt riêng có Premium trong App access. Kiểm tra truy cập trên máy mới, không yêu cầu mua, OTP hoặc PIN cá nhân. Không lưu thông tin đăng nhập trong Git. |
+| Quyền truy cập | Có phần hạn chế. Chọn Dùng thiết lập mặc định để ghi sổ miễn phí. Premium cần đăng nhập Google và quyền đã cấp. Cung cấp hướng dẫn và mã Demo cho Google qua Sign-in details. Kiểm tra truy cập trên máy mới, không yêu cầu mua, OTP hoặc PIN cá nhân. Không lưu thông tin đăng nhập trong Git. |
 | Quảng cáo | Có quảng cáo. Mặc định tắt. Khi người dùng miễn phí bật, Tổng quan và Báo cáo có thể hiển thị quảng cáo gốc không cá nhân hóa. Premium không hiển thị quảng cáo. |
 | Tài chính | Ghi chép tài chính cá nhân, ngân sách và báo cáo. Không truy cập tài khoản ngân hàng, không giữ tiền hay thực hiện giao dịch. |
 | Tài khoản và xóa dữ liệu | Đăng nhập Google tùy chọn. Trong Tiện ích → Cài đặt chọn Xóa tài khoản Nhịp Ví. Dùng [trang yêu cầu xóa tài khoản và dữ liệu](https://baopham101.github.io/nhipVi/privacy.html#delete). Tệp xuất cần xóa riêng. |

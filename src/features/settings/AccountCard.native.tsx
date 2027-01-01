@@ -3,6 +3,8 @@ import { PremiumSuccess } from '../premium/PremiumSuccess';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  TextInput,
+  Keyboard,
   Alert,
   Animated,
   AppState,
@@ -11,6 +13,7 @@ import {
 import { useTween, useReducedMotion } from '../../theme/motion';
 import {
   configured,
+  startDemo,
   manageAccount,
   checkAccount,
   restoreAccount,
@@ -133,9 +136,30 @@ const stages = {
 export function AccountCard() {
   const c = useColors();
   const reduced = useReducedMotion();
-  const { account, premium, operation, loginStage, message } = useAccount();
+  const {
+    account,
+    premium,
+    operation,
+    loginStage,
+    message,
+    demo,
+    demoPending,
+  } = useAccount();
   const busy = !!operation && operation !== 'sync';
   if (!configured) return null;
+  if (demo)
+    return (
+      <AppCard style={{ gap: 10 }}>
+        <AppText variant="section">Nhịp Ví Premium · Demo</AppText>
+        <AppText variant="detail" color={c.sub}>
+          Phiên kéo dài tối đa 4 giờ và kết thúc khi ứng dụng đóng hẳn. Sổ trên
+          máy vẫn được giữ khi thoát. Không có khoản phí hay gia hạn.
+        </AppText>
+        <AppButton onPress={() => publishAccount({ demo: null, notice: null })}>
+          Kết thúc phiên Demo
+        </AppButton>
+      </AppCard>
+    );
   return (
     <AppCard style={{ gap: 10 }}>
       <AppText variant="section">
@@ -229,9 +253,15 @@ export function AccountCard() {
           )}
         </>
       ) : (
-        <AppButton disabled={busy} onPress={() => manageAccount('login')}>
-          Đăng nhập bằng Google
-        </AppButton>
+        <>
+          <AppButton
+            disabled={busy || demoPending}
+            onPress={() => manageAccount('login')}
+          >
+            Đăng nhập bằng Google
+          </AppButton>
+          <DemoAccess />
+        </>
       )}
       {((busy && operation !== 'login') || !!message) && (
         <AppText variant="detail" color={c.sub}>
@@ -239,5 +269,90 @@ export function AccountCard() {
         </AppText>
       )}
     </AppCard>
+  );
+}
+
+function DemoAccess() {
+  const c = useColors();
+  const { demoPending } = useAccount();
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  async function submit() {
+    Keyboard.dismiss();
+    setError('');
+    setCode('');
+    const failure = await startDemo(code.trim().toLowerCase());
+    if (failure) setError(failure);
+  }
+  if (!open && !demoPending)
+    return (
+      <Action
+        style={[s.center, { minHeight: 44 }]}
+        onPress={() => setOpen(true)}
+      >
+        <AppText variant="strong" color={c.link}>
+          Dùng mã Demo
+        </AppText>
+      </Action>
+    );
+  return (
+    <View style={{ gap: 10 }}>
+      <AppText variant="strong">Truy cập Premium Demo</AppText>
+      <AppText variant="detail" color={c.sub}>
+        Mã được xác minh qua mạng. Bạn có thể dùng Premium trong 4 giờ, không
+        cần mua gói. Dữ liệu nhập vào sổ sẽ được giữ trên máy.
+      </AppText>
+      {demoPending ? (
+        <View style={[s.row, { gap: 8 }]}>
+          <ActivityIndicator color={c.link} />
+          <AppText style={s.flex} accessibilityLiveRegion="polite">
+            Đang xác minh mã Demo…
+          </AppText>
+        </View>
+      ) : (
+        <>
+          <TextInput
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="off"
+            importantForAutofill="no"
+            placeholder="Mã Demo"
+            accessibilityLabel="Mã Demo"
+            placeholderTextColor={c.sub}
+            value={code}
+            onChangeText={setCode}
+            onSubmitEditing={submit}
+            style={{
+              borderWidth: 1,
+              borderColor: c.line,
+              borderRadius: 12,
+              padding: 14,
+              color: c.ink,
+              fontSize: 16,
+            }}
+          />
+          {!!error && (
+            <AppText accessibilityRole="alert" color={c.negative}>
+              {error}
+            </AppText>
+          )}
+          <AppButton disabled={!code.trim()} onPress={submit}>
+            Mở phiên Demo
+          </AppButton>
+          <Action
+            style={[s.center, { minHeight: 44 }]}
+            onPress={() => {
+              setCode('');
+              setError('');
+              setOpen(false);
+            }}
+          >
+            <AppText color={c.link}>Hủy</AppText>
+          </Action>
+        </>
+      )}
+    </View>
   );
 }

@@ -95,7 +95,7 @@ export function PlanUsage({
 
 export function PlanComparison() {
   const c = useColors();
-  const { account, premium } = useAccount();
+  const { account, premium, demo } = useAccount();
   return (
     <>
       <OceanCard
@@ -114,11 +114,13 @@ export function PlanComparison() {
           Nhịp Ví Premium
         </AppText>
         <AppText variant="detail" color={c.onAction}>
-          {premium && account?.premiumUntil
-            ? account.premiumUntil.startsWith('9999')
-              ? 'Trọn đời'
-              : 'Đến ' + dateLabel(localDate(new Date(account.premiumUntil)))
-            : 'Thêm ví, thêm mục tiêu'}
+          {demo
+            ? 'Phiên Demo · Không gia hạn'
+            : premium && account?.premiumUntil
+              ? account.premiumUntil.startsWith('9999')
+                ? 'Trọn đời'
+                : 'Đến ' + dateLabel(localDate(new Date(account.premiumUntil)))
+              : 'Thêm ví, thêm mục tiêu'}
         </AppText>
       </OceanCard>
       <View
@@ -206,7 +208,7 @@ export function PremiumSheet({ feature, close }: Props) {
   const [detail, setDetail] = useState<'manage' | 'compare' | 'upgrade'>(
     'manage',
   );
-  const management = premium || (!feature && status !== 'free');
+  const management = !!account && (premium || (!feature && status !== 'free'));
   const [showBuy, buy] = useState(!feature);
   const [expanded, expand] = useState(!feature);
   if (completion) return null;

@@ -107,3 +107,23 @@ export function apiEndpoint(origin: string | undefined) {
     return null;
   return origin.replace(/\/$/, '') + '/v1/me';
 }
+
+export interface DemoSession {
+  start: ClockReading;
+  duration: number;
+}
+export function demoSession(value: unknown, start: ClockReading): DemoSession {
+  const data = value as { mode?: string; seconds?: number } | null;
+  if (data?.mode !== 'demo' || data.seconds !== 14400)
+    throw Error('Invalid demo session');
+  return { start, duration: data.seconds * 1000 };
+}
+export function demoValid(session: DemoSession | null, now: ClockReading) {
+  return (
+    !!session &&
+    !!now.boot &&
+    session.start.boot === now.boot &&
+    now.ms >= session.start.ms &&
+    now.ms - session.start.ms < session.duration
+  );
+}
