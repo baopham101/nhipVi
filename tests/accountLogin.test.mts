@@ -7,7 +7,7 @@ import { setImmediate } from 'node:timers/promises';
 const bridges = new Map([
   [
     'expo',
-    'export const isRunningInExpoGo = () => false; export const requireOptionalNativeModule = () => ({clock:()=>({boot:process.env.TEST_BOOT ?? "boot:7",ms:1000})})',
+    'export const isRunningInExpoGo = () => false; export const requireOptionalNativeModule = () => ({attest:async (...fields)=>fields.join(":"),clock:()=>({boot:process.env.TEST_BOOT ?? "boot:7",ms:1000})})',
   ],
   [
     'expo-secure-store',
@@ -188,4 +188,43 @@ test('cancelling the picker stays quiet and network errors release the button', 
   await manageAccount('login');
   assert.equal(getAccount().notice?.success, false);
   assert.equal(getAccount().operation, null);
+});
+
+test('Play proof is attached only to a configured receipt and refusal does not grant Premium', async (t) => {
+  const binding = 'a'.repeat(64);
+  const account = {
+    subject: 'abc',
+    accountId: 'id',
+    billingId: binding,
+    integrityProject: '123456',
+    plan: 'free' as const,
+    premiumUntil: null,
+    checkedAt: new Date().toISOString(),
+    verifiedAt: Date.now(),
+  };
+  publishAccount({ account });
+  let body = '';
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (_url: string, init: RequestInit) => {
+      body = String(init.body);
+      return new Response(null, { status: 412 });
+    },
+  );
+  const receipt = { product: 'nhipvi_premium', token: 'receipt' };
+  try {
+    await assert.rejects(billingRequest(receipt, 'purchased'), /INTEGRITY/);
+    assert.equal(
+      JSON.parse(body).integrityToken,
+      '123456:' + binding + ':nhipvi_premium:receipt',
+    );
+    assert.equal(getAccount().premium, false);
+    assert.equal(getAccount().completion, null);
+    publishAccount({ account: { ...account, integrityProject: undefined } });
+    await assert.rejects(billingRequest(receipt), /INTEGRITY/);
+    assert.deepEqual(JSON.parse(body), receipt);
+  } finally {
+    publishAccount({ account: null });
+  }
 });

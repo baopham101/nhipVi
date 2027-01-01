@@ -8,6 +8,7 @@ const kinds = [
 ] as const;
 const renewals = ['renewing', 'cancelled', 'grace'] as const;
 export interface Account {
+  integrityProject?: string;
   premiumKind?: (typeof kinds)[number];
   renewal?: (typeof renewals)[number];
   billingId?: string;
@@ -42,6 +43,10 @@ export function parseAccount(value: unknown): Account {
   )
     throw Error('Invalid entitlement');
   return {
+    ...(typeof v.integrityProject === 'string' &&
+    /^[1-9][0-9]{4,17}$/.test(v.integrityProject)
+      ? { integrityProject: v.integrityProject }
+      : {}),
     ...(v.premiumKind && kinds.includes(v.premiumKind)
       ? { premiumKind: v.premiumKind }
       : {}),

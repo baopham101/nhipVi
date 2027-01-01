@@ -5,4 +5,7 @@ plugins {
 group = 'app.nhipvi.billing'
 version = '1.0.0'
 android { namespace 'app.nhipvi.billing' }
-dependencies { implementation 'com.android.billingclient:billing:9.2.1' }
+dependencies {
+  implementation 'com.android.billingclient:billing:9.2.1'
+  implementation 'com.google.android.play:integrity:1.7.0'
+}

@@ -1,4 +1,4 @@
-import { isRunningInExpoGo } from 'expo';
+import { isRunningInExpoGo, requireOptionalNativeModule } from 'expo';
 import * as Secure from 'expo-secure-store';
 import { Platform } from 'react-native';
 import {
@@ -34,6 +34,46 @@ async function google() {
   GoogleSignin.configure({ webClientId, iosClientId });
   return GoogleSignin;
 }
+async function attest(
+  account: CachedAccount,
+  receipt: { product: string; token: string },
+) {
+  if (
+    Platform.OS !== 'android' ||
+    !account.integrityProject ||
+    !account.billingId
+  )
+    return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const module = requireOptionalNativeModule<{
+      attest: (
+        project: string,
+        owner: string,
+        product: string,
+        token: string,
+      ) => Promise<string>;
+    }>('NhipViBilling');
+    if (!module?.attest) return;
+    return await Promise.race([
+      module.attest(
+        account.integrityProject,
+        account.billingId,
+        receipt.product,
+        receipt.token,
+      ),
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(() => resolve(undefined), 15000);
+      }),
+    ]);
+  } catch {
+    // Only the server decides whether a missing proof blocks verification.
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function billingRequest(
   receipt?: {
     product: string;
@@ -54,6 +94,9 @@ export async function billingRequest(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 90_000);
   try {
+    const integrityToken = receipt ? await attest(current, receipt) : undefined;
+    if (getAccount().account?.accountId !== current.accountId)
+      throw Error('LOGIN');
     const response = await fetch(endpoint + (receipt ? '/play' : ''), {
       method: receipt ? 'POST' : 'GET',
       headers: {
@@ -61,12 +104,17 @@ export async function billingRequest(
         ...(receipt ? { 'Content-Type': 'application/json' } : {}),
       },
       body: receipt
-        ? JSON.stringify({ product: receipt.product, token: receipt.token })
+        ? JSON.stringify({
+            product: receipt.product,
+            token: receipt.token,
+            integrityToken,
+          })
         : undefined,
       signal: controller.signal,
       credentials: 'omit',
       redirect: 'error',
     });
+    if (response.status === 412) throw Error('INTEGRITY');
     if (!response.ok) throw Error(response.status === 403 ? 'OWNER' : 'VERIFY');
     const next = parseAccount(await response.json());
     if (

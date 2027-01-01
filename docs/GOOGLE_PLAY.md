@@ -61,7 +61,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.3.0, mã bản dựng 14. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.3.1, mã bản dựng 15. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
 - Từ bản 9, Tổng quan kiểm tra bản cập nhật qua Google Play khi mở ứng dụng và khi quay lại sau ít nhất 15 phút. Chọn **Để sau** chỉ ẩn thông báo cho mã bản dựng đó. Trong **Cài đặt**, người dùng vẫn có thể kiểm tra thủ công. Để thử, cài bản 9 từ Play rồi phân phối một bản có mã lớn hơn cho cùng tài khoản thử nghiệm.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
@@ -81,7 +81,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 | Nội dung | Thông tin cần đối chiếu với bản Android ký cuối |
 | --- | --- |
 | Quyền truy cập | Không cần tài khoản hoặc mua hàng. Chọn Dùng thiết lập mặc định để vào sổ. PIN do người dùng tự đặt sau khi mở ứng dụng. |
-| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.3.0 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
+| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.3.1 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
 | Tài chính | Ghi chép tài chính cá nhân, ngân sách và báo cáo. Không truy cập tài khoản ngân hàng, không giữ tiền hay thực hiện giao dịch. |
 | Tài khoản và xóa dữ liệu | Không tạo tài khoản. Người dùng có thể [xóa dữ liệu cục bộ](https://baopham101.github.io/nhipVi/privacy.html#delete). Tệp xuất cần xóa riêng. |
 | An toàn dữ liệu | Kiểm tra riêng hành vi SDK và chuyển tệp do người dùng chọn. Chưa kết luận về thu thập dữ liệu chẩn đoán của SDK khi chưa xác minh bản phân phối. |

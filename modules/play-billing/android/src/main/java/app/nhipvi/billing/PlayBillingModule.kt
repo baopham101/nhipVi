@@ -1,5 +1,9 @@
 package app.nhipvi.billing
 
+import android.util.Base64
+import com.google.android.play.core.integrity.IntegrityManagerFactory
+import com.google.android.play.core.integrity.StandardIntegrityManager
+import java.security.MessageDigest
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -31,10 +35,38 @@ class PlayBillingModule : Module() {
   private data class Plan(val id: String, val details: ProductDetails, val offer: String?,
                           val price: String, val currency: String, val micros: Long)
 
+  private var provider: StandardIntegrityManager.StandardIntegrityTokenProvider? = null
+  private var providerProject: Long? = null
+
+  private fun attest(project: String, owner: String, product: String, token: String, p: Promise) {
+    val context = appContext.reactContext ?: return fail(p)
+    val number = project.toLongOrNull() ?: return fail(p)
+    val input = listOf("nhipvi-v1",owner,product,token).joinToString("\n")
+    val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(input.toByteArray()),
+      Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+    fun request(client: StandardIntegrityManager.StandardIntegrityTokenProvider) {
+      client.request(StandardIntegrityManager.StandardIntegrityTokenRequest.builder()
+        .setRequestHash(hash).build())
+        .addOnSuccessListener { p.resolve(it.token()) }
+        .addOnFailureListener { provider = null; fail(p) }
+    }
+    val current = provider
+    if (current != null && providerProject == number) return request(current)
+    IntegrityManagerFactory.createStandard(context)
+      .prepareIntegrityToken(StandardIntegrityManager.PrepareIntegrityTokenRequest.builder()
+        .setCloudProjectNumber(number).build())
+      .addOnSuccessListener { providerProject = number; provider = it; request(it) }
+      .addOnFailureListener { fail(p) }
+  }
+
   override fun definition() = ModuleDefinition {
     Name("NhipViBilling")
     Function("clock") {
       mapOf("boot" to bootId, "ms" to SystemClock.elapsedRealtime().toDouble())
+    }
+    AsyncFunction("attest") { project: String, owner: String, product: String, token: String, p: Promise ->
+      main.post { try { attest(project,owner,product,token,p) } catch (_: Exception) { fail(p) } }
+      Unit
     }
     AsyncFunction("plans") { promise: Promise ->
       connect(promise) { client ->

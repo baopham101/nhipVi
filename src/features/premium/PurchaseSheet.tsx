@@ -89,9 +89,11 @@ export function PurchaseSheet({ close, compare }: Props) {
       show(messages[result] ?? 'Đã cập nhật quyền Premium.');
     } catch (error) {
       show(
-        error instanceof Error && error.message === 'OWNER'
-          ? messages.owner
-          : 'Chưa xác minh được giao dịch. Nếu đã thanh toán, hãy chọn Khôi phục giao dịch mua.',
+        error instanceof Error && error.message === 'INTEGRITY'
+          ? 'Chưa xác minh được ứng dụng hoặc thiết bị. Hãy cập nhật Nhịp Ví từ Google Play rồi chọn Khôi phục giao dịch mua.'
+          : error instanceof Error && error.message === 'OWNER'
+            ? messages.owner
+            : 'Chưa xác minh được giao dịch. Nếu đã thanh toán, hãy chọn Khôi phục giao dịch mua.',
       );
     } finally {
       setBusy('');

@@ -15,7 +15,7 @@
     },
     {
       "heading": "Thanh toán Google Play",
-      "text": "Khi bạn mua Premium, Google Play nhận mã liên kết tài khoản đã được băm. Máy chủ Nhịp Ví lưu mã giao dịch mua, mã sản phẩm, hạn sử dụng và trạng thái xác nhận để kiểm tra và khôi phục quyền lợi cho đến khi bạn xóa tài khoản. Google Play xử lý thanh toán. Nhịp Ví không nhận số thẻ của bạn. Xóa tài khoản không hủy gia hạn. Hãy quản lý đăng ký trong Google Play."
+      "text": "Khi bạn mua Premium, Google Play nhận mã liên kết tài khoản đã được băm. Máy chủ Nhịp Ví lưu mã giao dịch mua, mã sản phẩm, hạn sử dụng và trạng thái xác nhận để kiểm tra và khôi phục quyền lợi cho đến khi bạn xóa tài khoản. Khi bật Play Integrity, ứng dụng yêu cầu Google kiểm tra ứng dụng và thiết bị khi xác minh giao dịch, gửi mã băm liên kết giao dịch và chuyển mã xác thực cho máy chủ Nhịp Ví. Máy chủ nhận thông báo thay đổi giao dịch từ Google Play để kiểm tra lại quyền Premium. Google Play xử lý thanh toán. Nhịp Ví không nhận số thẻ của bạn. Xóa tài khoản không hủy gia hạn. Hãy quản lý đăng ký trong Google Play."
     },
     {
       "heading": "Ảnh và hóa đơn",
