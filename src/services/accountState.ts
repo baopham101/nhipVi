@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { accountClock } from './accountClock';
 import { premiumValid, type CachedAccount } from './entitlement';
 
 export type AccountCommand = 'login' | 'logout' | 'refresh' | 'delete' | 'sync';
@@ -26,11 +27,11 @@ export function getAccount() {
   return snapshot;
 }
 export function hasPremium() {
-  return premiumValid(snapshot.account);
+  return !!snapshot.account && premiumValid(snapshot.account, accountClock());
 }
 export function publishAccount(change: Partial<Omit<Snapshot, 'premium'>>) {
   const next = { ...snapshot, ...change };
-  next.premium = premiumValid(next.account);
+  next.premium = !!next.account && premiumValid(next.account, accountClock());
   if (!next.premium || next.account?.accountId !== snapshot.account?.accountId)
     next.completion = null;
   snapshot = next;

@@ -1,7 +1,13 @@
 import { isRunningInExpoGo } from 'expo';
 import * as Secure from 'expo-secure-store';
 import { Platform } from 'react-native';
-import { apiEndpoint, parseAccount, type CachedAccount } from './entitlement';
+import {
+  apiEndpoint,
+  elapsedSinceCheck,
+  parseAccount,
+  type CachedAccount,
+} from './entitlement';
+import { accountClock } from './accountClock';
 import {
   getAccount,
   publishAccount,
@@ -78,6 +84,7 @@ export async function billingRequest(
   }
 }
 function save(account: CachedAccount | null, completion?: PremiumCompletion) {
+  if (account) account = { ...account, clock: accountClock() };
   Secure.setItem(key, account ? JSON.stringify(account) : '', {
     keychainAccessible: Secure.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   });
@@ -98,6 +105,7 @@ export function restoreAccount() {
           ...parseAccount(cached),
           subject: cached.subject,
           verifiedAt: cached.verifiedAt,
+          clock: cached.clock?.boot === 'session' ? undefined : cached.clock,
         },
       });
   } catch {
@@ -263,11 +271,12 @@ export async function manageAccount(command: AccountCommand) {
 
 export function checkAccount() {
   const { account, premium } = getAccount();
-  if (premium !== hasPremium()) publishAccount({});
+  const active = hasPremium();
+  if (premium !== active) publishAccount({});
   if (
     account &&
-    (Date.now() - account.verifiedAt >= 3600000 ||
-      Date.now() < account.verifiedAt)
+    (elapsedSinceCheck(account, accountClock()) >= 3600000 ||
+      (!active && account.plan === 'premium'))
   )
     void manageAccount('sync');
 }

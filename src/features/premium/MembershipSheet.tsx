@@ -23,7 +23,7 @@ const notes = {
     'Bạn vẫn dùng được Premium trong thời gian ân hạn. Hãy kiểm tra phương thức thanh toán trên Google Play.',
   expired:
     'Bạn đang dùng gói miễn phí. Các ví, giao dịch và ngân sách đã tạo vẫn được giữ nguyên.',
-  unverified: 'Kết nối mạng và kiểm tra lại gói trước khi đăng ký mới.',
+  unverified: 'Kết nối mạng rồi chọn “Kiểm tra lại gói”. Bạn vẫn có thể ghi thu chi ngoại tuyến.',
   lifetime: 'Bạn đã thanh toán một lần. Gói này không có ngày hết hạn.',
   manual: 'Tài khoản của bạn được cấp quyền Premium trực tiếp từ Nhịp Ví.',
   active:

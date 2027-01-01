@@ -9,7 +9,9 @@ import {
 import { defaultWallets, walletProblem } from '../src/services/wallets.ts';
 
 const now = Date.parse('2026-12-31T01:00:00Z');
+const at = (elapsed: number) => ({ boot: 'boot:4', ms: 1000 + elapsed });
 const account = {
+  clock: at(0),
   ...parseAccount({
     plan: 'premium',
     accountId: 'user',
@@ -20,18 +22,18 @@ const account = {
   verifiedAt: now,
 };
 test('Premium is bounded by server validity and one day of offline access', () => {
-  assert.equal(premiumValid(account, now), true);
-  assert.equal(premiumValid(account, now + 86400000), false);
+  assert.equal(premiumValid(account, at(0)), true);
+  assert.equal(premiumValid(account, at(86400000)), false);
   assert.equal(
     premiumValid(
       { ...account, premiumUntil: '2026-12-31T01:00:20Z' },
-      now + 20000,
+      at(20000),
     ),
     false,
   );
-  assert.equal(premiumValid(account, now - 1), false);
-  assert.equal(premiumValid({ ...account, plan: 'free' }, now), false);
-  assert.equal(premiumValid(null, now), false);
+  assert.equal(premiumValid(account, at(-1)), false);
+  assert.equal(premiumValid({ ...account, plan: 'free' }, at(0)), false);
+  assert.equal(premiumValid(null, at(0)), false);
 });
 test('membership separates cancellation, renewal, lifetime and expired access', () => {
   for (const renewal of ['renewing', 'cancelled', 'grace']) {
@@ -82,4 +84,18 @@ test('premium removes only the wallet limit, downgrade preserves editing', () =>
   assert.ok(walletProblem([a, b], { ...c, name: a.name }, true));
   assert.ok(walletProblem([a, b], c, false));
   assert.equal(walletProblem([a, b, c], c, false), '');
+});
+
+test('wall time changes cannot extend or shorten the server window', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now });
+  const stored = JSON.parse(JSON.stringify(account));
+  t.mock.timers.setTime(now + 864000000);
+  assert.equal(premiumValid(stored, at(86399999)), true);
+  t.mock.timers.setTime(now);
+  assert.equal(premiumValid(stored, at(86400001)), false);
+});
+test('legacy or damaged clock snapshots require verification', () => {
+  for (const clock of [undefined, at(-2000), at(NaN), at(Infinity)])
+    assert.equal(premiumValid({ ...account, clock }, at(0)), false);
+  assert.equal(premiumValid(account, at(NaN)), false);
 });

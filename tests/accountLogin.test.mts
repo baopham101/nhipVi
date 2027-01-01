@@ -5,8 +5,14 @@ import { setImmediate } from 'node:timers/promises';
 
 // Keep the real session store, replace only the native bridges in this test worker.
 const bridges = new Map([
-  ['expo', 'export const isRunningInExpoGo = () => false'],
-  ['expo-secure-store', 'export function setItem() {}'],
+  [
+    'expo',
+    'export const isRunningInExpoGo = () => false; export const requireOptionalNativeModule = () => ({clock:()=>({boot:process.env.TEST_BOOT ?? "boot:7",ms:1000})})',
+  ],
+  [
+    'expo-secure-store',
+    'let stored; export function setItem(key,value){stored=value} export function getItem(){return stored}',
+  ],
   ['react-native', "export const Platform = { OS: 'android' }"],
   [
     '@react-native-google-signin/google-signin',
@@ -28,7 +34,11 @@ registerHooks({
         shortCircuit: true,
         url: 'data:text/javascript,' + encodeURIComponent(source),
       };
-    if (name === './accountState' || name === './entitlement')
+    if (
+      name === './accountState' ||
+      name === './entitlement' ||
+      name === './accountClock'
+    )
       return next(name + '.ts', context);
     return next(name, context);
   },
@@ -37,7 +47,7 @@ process.env.EXPO_PUBLIC_DEMO = '0';
 process.env.EXPO_PUBLIC_API_ORIGIN = 'https://example.invalid';
 process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID =
   '123-test.apps.googleusercontent.com';
-const { manageAccount, billingRequest } =
+const { manageAccount, billingRequest, restoreAccount } =
   await import('../src/services/googleAccount.native.ts');
 const { getAccount, publishAccount } =
   await import('../src/services/accountState.ts');
@@ -82,6 +92,19 @@ test('Premium confirmation needs a verified receipt and is shown once', async (t
   assert.equal(getAccount().completion, null);
   await billingRequest(receipt, 'restored');
   assert.equal(getAccount().completion, 'restored');
+  publishAccount({ account: null });
+  restoreAccount();
+  assert.equal(getAccount().premium, true);
+  process.env.TEST_BOOT = 'boot:8';
+  try {
+    restoreAccount();
+    assert.equal(getAccount().account?.accountId, 'id');
+    assert.equal(getAccount().premium, false);
+    await billingRequest(receipt);
+    assert.equal(getAccount().premium, true);
+  } finally {
+    delete process.env.TEST_BOOT;
+  }
   publishAccount({ account: null });
   assert.equal(getAccount().completion, null);
 });

@@ -2,6 +2,8 @@ package app.nhipvi.billing
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
 import com.android.billingclient.api.*
 import com.android.billingclient.api.BillingClient.BillingResponseCode
 import expo.modules.kotlin.Promise
@@ -13,6 +15,15 @@ private const val LIFE = "nhipvi_lifetime"
 private val types = listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP)
 
 class PlayBillingModule : Module() {
+  // Cache only the boot identity, never the elapsed time. A process-local
+  // fallback cannot accidentally validate an old snapshot on another boot.
+  private val bootId by lazy {
+    val count = runCatching {
+      val resolver = requireNotNull(appContext.reactContext).contentResolver
+      Settings.Global.getInt(resolver, Settings.Global.BOOT_COUNT)
+    }.getOrNull()
+    if (count != null && count >= 0) "boot:$count" else "process:${java.util.UUID.randomUUID()}"
+  }
   private val main = Handler(Looper.getMainLooper())
   private var connection: BillingClient? = null
   private var checkout: Promise? = null
@@ -22,6 +33,9 @@ class PlayBillingModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("NhipViBilling")
+    Function("clock") {
+      mapOf("boot" to bootId, "ms" to SystemClock.elapsedRealtime().toDouble())
+    }
     AsyncFunction("plans") { promise: Promise ->
       connect(promise) { client ->
         catalog(client, promise) { plans ->

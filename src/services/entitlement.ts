@@ -16,7 +16,12 @@ export interface Account {
   premiumUntil: string | null;
   plan: 'free' | 'premium';
 }
+export interface ClockReading {
+  boot: string;
+  ms: number;
+}
 export interface CachedAccount extends Account {
+  clock?: ClockReading;
   subject: string;
   verifiedAt: number;
 }
@@ -68,10 +73,24 @@ export function membership(account: Account | null, premium: boolean) {
   if (account?.premiumKind === 'manual') return 'manual';
   return account?.renewal ?? 'active';
 }
-export function premiumValid(account: CachedAccount | null, now = Date.now()) {
+export function elapsedSinceCheck(account: CachedAccount, now: ClockReading) {
+  const start = account.clock;
+  if (
+    !start ||
+    !now.boot ||
+    start.boot !== now.boot ||
+    !Number.isFinite(start.ms) ||
+    start.ms < 0 ||
+    !Number.isFinite(now.ms) ||
+    now.ms < start.ms
+  )
+    return Infinity;
+  return now.ms - start.ms;
+}
+export function premiumValid(account: CachedAccount | null, now: ClockReading) {
   if (!account?.subject || account.plan !== 'premium' || !account.premiumUntil)
     return false;
-  const elapsed = now - account.verifiedAt;
+  const elapsed = elapsedSinceCheck(account, now);
   return (
     elapsed >= 0 &&
     elapsed < 86400000 &&

@@ -61,7 +61,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.2.9, mã bản dựng 13. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.3.0, mã bản dựng 14. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
 - Từ bản 9, Tổng quan kiểm tra bản cập nhật qua Google Play khi mở ứng dụng và khi quay lại sau ít nhất 15 phút. Chọn **Để sau** chỉ ẩn thông báo cho mã bản dựng đó. Trong **Cài đặt**, người dùng vẫn có thể kiểm tra thủ công. Để thử, cài bản 9 từ Play rồi phân phối một bản có mã lớn hơn cho cùng tài khoản thử nghiệm.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
@@ -81,7 +81,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 | Nội dung | Thông tin cần đối chiếu với bản Android ký cuối |
 | --- | --- |
 | Quyền truy cập | Không cần tài khoản hoặc mua hàng. Chọn Dùng thiết lập mặc định để vào sổ. PIN do người dùng tự đặt sau khi mở ứng dụng. |
-| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.2.9 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
+| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.3.0 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
 | Tài chính | Ghi chép tài chính cá nhân, ngân sách và báo cáo. Không truy cập tài khoản ngân hàng, không giữ tiền hay thực hiện giao dịch. |
 | Tài khoản và xóa dữ liệu | Không tạo tài khoản. Người dùng có thể [xóa dữ liệu cục bộ](https://baopham101.github.io/nhipVi/privacy.html#delete). Tệp xuất cần xóa riêng. |
 | An toàn dữ liệu | Kiểm tra riêng hành vi SDK và chuyển tệp do người dùng chọn. Chưa kết luận về thu thập dữ liệu chẩn đoán của SDK khi chưa xác minh bản phân phối. |
@@ -107,3 +107,10 @@ Bản 0.2.7 (11) dùng Google Play Billing trên Android. Tải AAB lên Interna
 
 6. Từ bản 11, sau khi máy chủ xác nhận giao dịch mới, kiểm tra dấu tích và thông báo “Mua gói thành công!”. Chọn Tiếp tục rồi mở lại ứng dụng để đảm bảo thông báo chỉ xuất hiện một lần. Khôi phục thủ công có thông báo riêng. Hủy, chờ thanh toán hoặc xác minh thất bại không hiển thị xác nhận mua thành công.
 7. Bản 13 mở Tiện ích → Nhịp Ví Premium. Kiểm tra gói tháng, năm và trọn đời. Hủy gia hạn qua Google Play và quay lại ứng dụng. Xác nhận thời hạn được giữ nguyên, sau đó kiểm tra lại gói khi hết hạn.
+
+### Kiểm tra Premium ngoại tuyến từ bản 14
+
+1. Cập nhật từ bản 13 khi có mạng, mở lại Nhịp Ví và kiểm tra quyền Premium. Dữ liệu cũ chưa có mốc thời gian mới nên cần xác minh trực tuyến lần đầu.
+2. Dùng tài khoản thử còn hạn. Bật chế độ máy bay, đóng hẳn và mở lại ứng dụng trên Android. Khi máy đọc được bộ đếm khởi động, Premium vẫn hoạt động trong thời hạn còn lại, tối đa 24 giờ từ lần xác minh.
+3. Dùng thuê bao thử đã hủy gia hạn trên máy thử. Chỉnh lùi đồng hồ, đợi quá thời hạn thực, đưa ứng dụng về nền rồi mở lại. Quyền nâng cao phải ngừng và sổ vẫn dùng được. Bật lại ngày giờ tự động.
+4. Với gói còn hạn đã xác minh, khởi động lại máy khi ngoại tuyến. Kiểm tra sổ, kết nối mạng rồi chọn “Kiểm tra lại gói”. Quyền phải khôi phục mà không cần mua lại.
