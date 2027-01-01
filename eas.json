@@ -1,5 +1,9 @@
 {
   "build": {
+    "admob-test": {
+      "extends": "production",
+      "env": { "NHIP_VI_ADMOB_TEST_VERSION": "0.3.2", "EXPO_PUBLIC_DEMO": "0", "NHIP_VI_EMULATOR": "0" }
+    },
     "play-public": {
       "extends": "production",
       "env": { "NHIP_VI_LIVE_ADS": "1", "EXPO_PUBLIC_DEMO": "0", "NHIP_VI_EMULATOR": "0" }

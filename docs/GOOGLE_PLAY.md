@@ -61,7 +61,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.3.1, mã bản dựng 15. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.3.2, mã bản dựng 16. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
 - Từ bản 9, Tổng quan kiểm tra bản cập nhật qua Google Play khi mở ứng dụng và khi quay lại sau ít nhất 15 phút. Chọn **Để sau** chỉ ẩn thông báo cho mã bản dựng đó. Trong **Cài đặt**, người dùng vẫn có thể kiểm tra thủ công. Để thử, cài bản 9 từ Play rồi phân phối một bản có mã lớn hơn cho cùng tài khoản thử nghiệm.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
@@ -118,6 +118,7 @@ Bản 0.2.7 (11) dùng Google Play Billing trên Android. Tải AAB lên Interna
 ### Quảng cáo Native trên Android
 
 - Bản phát triển, máy ảo, Internal Testing và Closed Testing dùng cấu hình mặc định hoặc profile production với quảng cáo mẫu. Không nhấp quảng cáo thật để kiểm tra.
-- Chỉ profile play-public dùng App ID Android và hai mã vị trí thật. Phải tạo lại cấu hình native từ app.config.js trước khi build, không dùng lại thư mục Android đã tạo từ profile thử nghiệm. Tăng versionCode trước khi tải AAB mới lên. Kiểm tra APPLICATION_ID của Google Mobile Ads trong manifest và hai vị trí trong extra.androidNativeAds của cùng một bản.
+- Profile play-public và bản thử riêng admob-test dùng App ID Android và hai mã vị trí thật. Phải tạo lại cấu hình native từ app.config.js trước khi build, không dùng lại thư mục Android đã tạo từ profile thử nghiệm. Tăng versionCode trước khi tải AAB mới lên. Kiểm tra APPLICATION_ID của Google Mobile Ads trong manifest và hai vị trí trong extra.androidNativeAds của cùng một bản.
 - Trong AdMob → Privacy & messaging, cấu hình và xuất bản các thông báo áp dụng cho thị trường phân phối. Kiểm tra UMP trên thiết bị thử, khai báo quảng cáo và Data safety, liên kết trang Google Play khi công khai và hoàn tất bước xác minh ứng dụng AdMob.
+- Riêng bản 0.3.2 (16) dùng profile admob-test. Xác nhận AdMob → Settings → Test apps đã bật Test mode đúng phiên bản 0.3.2 trước khi phân phối nội bộ. Không đưa bản này lên Production. Tài khoản miễn phí vào Cài đặt → Thử nghiệm AdMob để bật. Xác nhận nhãn Test Ad, không nhấp khi chưa xác minh chế độ thử.
 - Tùy chọn quảng cáo thật mặc định tắt và tách khỏi cài đặt mẫu. Nếu bật, kiểm tra Tổng quan và Báo cáo, chuyển tab, tắt quảng cáo, nâng cấp Premium, mở lại ứng dụng và thử khi mất mạng. Không hiển thị ở Tiện ích. Nút Quyền riêng tư quảng cáo xuất hiện trong Cài đặt khi UMP yêu cầu.

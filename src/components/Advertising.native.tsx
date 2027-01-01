@@ -24,8 +24,17 @@ const units = liveUnits(
   __DEV__,
   Constants.expoConfig?.extra?.androidNativeAds,
 );
-const preference = units ? 'admob-live-opt-in-v1' : 'admob-test-opt-in-v1';
-const title = units ? 'Quảng cáo không cá nhân hóa' : 'Quảng cáo thử nghiệm';
+const appTest = units && Constants.expoConfig?.extra?.adMobTestVersion;
+const preference = appTest
+  ? 'admob-version-test-' + appTest
+  : units
+    ? 'admob-live-opt-in-v1'
+    : 'admob-test-opt-in-v1';
+const title = appTest
+  ? 'Thử nghiệm AdMob'
+  : units
+    ? 'Quảng cáo không cá nhân hóa'
+    : 'Quảng cáo thử nghiệm';
 let privacyRequired = false;
 let consent = !units;
 const requiresPrivacy = () => privacyRequired;

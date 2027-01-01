@@ -7,11 +7,24 @@ module.exports = ({ config }) => {
   ) {
     throw Error('Production requires the personal ledger and the Play package');
   }
-  // Real ads require an explicit public Android build. The production profile
-  // is also used for Internal Testing and must retain Google's sample IDs.
-  if (process.env.NHIP_VI_LIVE_ADS === '1') {
+  // AdMob Test apps is server-side and scoped to one explicitly registered version.
+  const testVersion = process.env.NHIP_VI_ADMOB_TEST_VERSION;
+  const testProfile = process.env.EAS_BUILD_PROFILE === 'admob-test';
+  const live = process.env.NHIP_VI_LIVE_ADS === '1';
+  if (testProfile || testVersion) {
     if (
-      process.env.EAS_BUILD_PROFILE !== 'play-public' ||
+      !testProfile ||
+      live ||
+      !testVersion ||
+      config.version !== testVersion ||
+      config.android?.versionCode !== 16 ||
+      process.env.EAS_BUILD_PLATFORM !== 'android'
+    )
+      throw Error('Verify the Android version registered in AdMob Test apps');
+  }
+  if (live || testProfile) {
+    if (
+      (!testProfile && process.env.EAS_BUILD_PROFILE !== 'play-public') ||
       process.env.NHIP_VI_EMULATOR !== '0' ||
       process.env.EXPO_PUBLIC_DEMO !== '0' ||
       config.android?.package !== 'com.nhipvi.app' ||
@@ -28,6 +41,7 @@ module.exports = ({ config }) => {
       ),
       extra: {
         ...config.extra,
+        ...(testProfile ? { adMobTestVersion: testVersion } : {}),
         androidNativeAds: {
           dashboard: publisher + '/4230285668',
           reports: publisher + '/1220978944',

@@ -4,10 +4,10 @@
     "slug": "ocean-finance",
     "icon": "./src/assets/app-icon.png",
     "web": { "favicon": "./src/assets/app-icon.png" },
-    "version": "0.3.1",
+    "version": "0.3.2",
     "userInterfaceStyle": "automatic",
     "orientation": "default",
-    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 15 },
+    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 16 },
     "ios": { "supportsTablet": true },
     "plugins": [
       "expo-font",
