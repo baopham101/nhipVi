@@ -5,6 +5,7 @@ import {
   apiEndpoint,
   elapsedSinceCheck,
   demoSession,
+  parseDemoCode,
   parseAccount,
   type CachedAccount,
 } from './entitlement';
@@ -331,7 +332,7 @@ export function checkAccount() {
     void manageAccount('sync');
 }
 
-export async function startDemo(code: string) {
+export async function startDemo(input: string) {
   const state = getAccount();
   if (
     !configured ||
@@ -342,8 +343,8 @@ export async function startDemo(code: string) {
     state.demo
   )
     return;
-  if (!/^[0-9a-f]{32}$/.test(code))
-    return 'Vui lòng nhập đủ 32 ký tự của mã Demo.';
+  const { code, error } = parseDemoCode(input);
+  if (!code) return error;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90000);
   publishAccount({ demoPending: true, message: '', notice: null });

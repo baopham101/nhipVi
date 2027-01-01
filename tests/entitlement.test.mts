@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseAccount,
+  parseDemoCode,
   demoSession,
   demoValid,
   premiumValid,
@@ -112,4 +113,21 @@ test('demo sessions require exact grants and expire without a Google entitlement
   assert.equal(demoValid(null, at(0)), false);
   assert.throws(() => demoSession({ ...grant, seconds: 86400 }, at(0)));
   assert.throws(() => demoSession({ plan: 'premium' }, at(0)));
+});
+
+test('demo input accepts pasted separators and rejects hashes, typos and truncated codes', () => {
+  const code = 'ab3f'.repeat(8);
+  assert.equal(parseDemoCode(' AB3F-\n'.repeat(8) + '\u200b').code, code);
+  assert.equal(parseDemoCode(code).code, code);
+  for (const input of [
+    '',
+    code.slice(1),
+    code + '0',
+    code + code,
+    'đ' + code.slice(1),
+  ]) {
+    assert.equal(parseDemoCode(input).code, undefined);
+    assert.ok(parseDemoCode(input).error);
+  }
+  assert.match(parseDemoCode(code + code).error ?? '', /64/);
 });

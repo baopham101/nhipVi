@@ -1,3 +1,4 @@
+import { parseDemoCode } from '../../services/entitlement';
 import { recoverPurchase } from '../../services/playStore';
 import { PremiumSuccess } from '../premium/PremiumSuccess';
 import { useEffect, useState } from 'react';
@@ -278,11 +279,12 @@ function DemoAccess() {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const parsed = parseDemoCode(code);
   async function submit() {
+    if (!parsed.code || demoPending) return;
     Keyboard.dismiss();
     setError('');
-    setCode('');
-    const failure = await startDemo(code.trim().toLowerCase());
+    const failure = await startDemo(parsed.code);
     if (failure) setError(failure);
   }
   if (!open && !demoPending)
@@ -322,7 +324,10 @@ function DemoAccess() {
             accessibilityLabel="Mã Demo"
             placeholderTextColor={c.sub}
             value={code}
-            onChangeText={setCode}
+            onChangeText={(text) => {
+              setError('');
+              setCode(text);
+            }}
             onSubmitEditing={submit}
             style={{
               borderWidth: 1,
@@ -333,12 +338,15 @@ function DemoAccess() {
               fontSize: 16,
             }}
           />
-          {!!error && (
+          <AppText variant="caption" color={c.sub}>
+            {parsed.count}/32 ký tự · 0–9 và a–f
+          </AppText>
+          {!!(error || (code && parsed.error)) && (
             <AppText accessibilityRole="alert" color={c.negative}>
-              {error}
+              {error || parsed.error}
             </AppText>
           )}
-          <AppButton disabled={!code.trim()} onPress={submit}>
+          <AppButton disabled={!parsed.code} onPress={submit}>
             Mở phiên Demo
           </AppButton>
           <Action

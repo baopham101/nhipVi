@@ -127,3 +127,31 @@ export function demoValid(session: DemoSession | null, now: ClockReading) {
     now.ms - session.start.ms < session.duration
   );
 }
+
+export function parseDemoCode(input: string) {
+  const code = input
+    .replace(/[\s\u200b-\u200f\u2060-\u2069-]/gu, '')
+    .toLowerCase();
+  const count = code.length;
+  if (/^[a-f0-9]{64}$/.test(code))
+    return {
+      count,
+      error:
+        'Đây là chuỗi 64 ký tự. Hãy dùng mã Demo 32 ký tự, không dùng mã băm của máy chủ.',
+    };
+  if (/[^a-f0-9]/.test(code))
+    return {
+      count,
+      error:
+        'Mã chỉ gồm số 0–9 và chữ a–f. Nếu gõ tay, hãy dùng bàn phím tiếng Anh.',
+    };
+  if (count !== 32)
+    return {
+      count,
+      error:
+        count < 32
+          ? 'Còn thiếu ' + (32 - count) + ' ký tự.'
+          : 'Thừa ' + (count - 32) + ' ký tự. Hãy kiểm tra lại mã.',
+    };
+  return { count, code };
+}

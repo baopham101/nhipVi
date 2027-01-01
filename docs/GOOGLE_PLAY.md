@@ -1,6 +1,6 @@
 # Nhịp Ví trên Google Play
 
-## 1.0.0 (19) · Trước khi gửi duyệt
+## 1.0.0 (20) · Trước khi gửi duyệt
 
 1. Kiểm tra Dashboard → Production access. Với [tài khoản cá nhân tạo sau 13/11/2023](https://support.google.com/googleplay/android-developer/answer/14151465), cần tối thiểu 12 người tham gia thử nghiệm kín liên tục 14 ngày và đăng ký quyền phát hành. Internal testing không thay thế bước này.
 2. Hoàn tất App content theo bảng bên dưới. Trong App access, chọn Yes và nhập mã Demo vào trường Password, để trống Username. Dán hướng dẫn tiếng Anh bên dưới vào phần hướng dẫn, cung cấp thông tin truy cập riêng qua Play Console.
@@ -8,9 +8,11 @@
 4. Trước khi kiểm thử bản này, đăng ký thiết bị thử trong AdMob hoặc giữ quảng cáo tắt. Không bấm quảng cáo thật. Kiểm tra nâng cấp từ bản 17, sổ cũ, đăng nhập, quyền Premium, ngoại tuyến, nhập ảnh, sao lưu, thông báo và xóa tài khoản trên sổ thử. Đọc Pre-launch report và xử lý lỗi trước khi công khai.
 5. Kiểm tra Việt Nam, giá gói, tên, ảnh và ghi chú. Chỉ chuyển bản đã kiểm tra sang Production sau khi được duyệt phát hành. Liên kết cửa hàng trong AdMob và xác minh app-ads.txt khi ứng dụng có trang công khai.
 
+Mã Demo dùng cho cả điện thoại và ô Password là kết quả của -Action Play (32 ký tự). Giá trị -Action Render (64 ký tự) chỉ dùng để cấu hình máy chủ. Không cắt ngắn giá trị Render để thay cho mã Demo.
+
 ### Hướng dẫn xét duyệt bằng tiếng Anh
 
-On first launch, choose “Dùng thiết lập mặc định”. Open “Tiện ích” → “Cài đặt” → “Dùng mã Demo”. Paste the password provided above into “Mã Demo” and tap “Mở phiên Demo”. No username, Google sign-in or purchase is needed. Allow up to 90 seconds for verification. Premium lasts four hours or until the app process exits. Reuse the same code to sign in again. Use sample data only.
+On first launch, choose “Dùng thiết lập mặc định”. Open “Tiện ích” → “Cài đặt” → “Dùng mã Demo”. Paste the 32-character password provided above into “Mã Demo” and tap “Mở phiên Demo”. No username, Google sign-in or purchase is needed. Allow up to 90 seconds for verification. Premium lasts four hours or until the app process exits. Reuse the same code to sign in again. Use sample data only.
 
 ### Ghi chú phát hành tiếng Việt
 
@@ -83,7 +85,7 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói `com.nhipvi.app`, ứng viên phát hành 1.0.0, mã bản dựng 19, profile play-public. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Mã gói `com.nhipvi.app`, ứng viên phát hành 1.0.0, mã bản dựng 20, profile play-public. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
 - Từ bản 9, Tổng quan kiểm tra bản cập nhật qua Google Play khi mở ứng dụng và khi quay lại sau ít nhất 15 phút. Chọn **Để sau** chỉ ẩn thông báo cho mã bản dựng đó. Trong **Cài đặt**, người dùng vẫn có thể kiểm tra thủ công. Để thử, cài bản 9 từ Play rồi phân phối một bản có mã lớn hơn cho cùng tài khoản thử nghiệm.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
