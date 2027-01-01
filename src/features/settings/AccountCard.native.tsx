@@ -187,7 +187,7 @@ export function AccountCard() {
             onPress={() =>
               Alert.alert(
                 'Xóa tài khoản Nhịp Ví?',
-                'Tài khoản và quyền Premium trên máy chủ sẽ bị xóa vĩnh viễn. Sổ trên thiết bị và tài khoản Google vẫn được giữ.',
+                'Tài khoản và quyền Premium trên máy chủ sẽ bị xóa vĩnh viễn. Sổ trên thiết bị và tài khoản Google vẫn được giữ. Nếu đang đăng ký, hãy hủy gia hạn trong Google Play trước khi xóa để tránh tiếp tục bị tính phí.',
                 [
                   { text: 'Hủy', style: 'cancel' },
                   {

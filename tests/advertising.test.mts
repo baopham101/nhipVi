@@ -70,6 +70,14 @@ test('public Android builds include distinct Nhịp Ví placements', (t) => {
     EAS_BUILD_PLATFORM: 'android',
   };
   const app = configure({ config: expo });
+  assert.equal(app.extra.adMobTestVersion, undefined);
+  assert.throws(() => configure({ config: { ...expo, version: '0.3.2' } }));
+  assert.throws(() =>
+    configure({ config: { ...expo, extra: { adMobTestVersion: '1.0.0' } } }),
+  );
+  process.env.NHIP_VI_LIVE_ADS = '0';
+  assert.throws(() => configure({ config: expo }));
+  process.env.NHIP_VI_LIVE_ADS = '1';
   const ids = app.extra.androidNativeAds;
   assert.equal(
     app.plugins[1][1].androidAppId,
@@ -122,7 +130,13 @@ test('AdMob Test apps uses the assigned units only for the approved Android buil
     EAS_BUILD_PROFILE: 'admob-test',
     EAS_BUILD_PLATFORM: 'android',
   };
-  const config = configure({ config: expo });
+  assert.throws(() => configure({ config: expo }));
+  const previous = {
+    ...expo,
+    version: '0.3.2',
+    android: { ...expo.android, versionCode: 17 },
+  };
+  const config = configure({ config: previous });
   assert.equal(config.extra.adMobTestVersion, '0.3.2');
   assert.equal(
     config.plugins[1][1].androidAppId,
@@ -132,14 +146,17 @@ test('AdMob Test apps uses the assigned units only for the approved Android buil
     dashboard: 'ca-app-pub-6727108646518405/4230285668',
     reports: 'ca-app-pub-6727108646518405/1220978944',
   });
-  assert.throws(() => configure({ config: { ...expo, version: '0.3.3' } }));
+  assert.throws(() => configure({ config: { ...previous, version: '0.3.3' } }));
   assert.throws(() =>
     configure({
-      config: { ...expo, android: { ...expo.android, versionCode: 18 } },
+      config: {
+        ...previous,
+        android: { ...previous.android, versionCode: 18 },
+      },
     }),
   );
   process.env.NHIP_VI_LIVE_ADS = '1';
-  assert.throws(() => configure({ config: expo }));
+  assert.throws(() => configure({ config: previous }));
 });
 
 test('UMP failure only permits a request when Google still allows it', async () => {

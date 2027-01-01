@@ -11,7 +11,7 @@
     },
     {
       "heading": "Tài khoản Google và Premium",
-      "text": "Ở bản có hỗ trợ đăng nhập, bạn có thể dùng ứng dụng mà không tạo tài khoản. Khi chọn đăng nhập qua Google, ứng dụng gửi mã xác thực Google qua HTTPS cho máy chủ Nhịp Ví để kiểm tra danh tính và quyền Premium. Máy chủ lưu mã người dùng Google, mã tài khoản Nhịp Ví, thời điểm tạo và hạn Premium nếu có. Máy chủ không lưu tên, email hoặc nội dung sổ qua tính năng này. Thiết bị lưu thông tin quyền truy cập trong kho bảo mật để dùng ngoại tuyến tối đa 24 giờ. Sau khi khởi động lại thiết bị, bạn cần kết nối mạng để xác minh lại Premium. Đăng xuất sẽ xóa thông tin tài khoản được ứng dụng lưu trên máy, còn sổ được giữ nguyên."
+      "text": "Bạn có thể dùng ứng dụng mà không tạo tài khoản. Khi chọn đăng nhập qua Google, ứng dụng gửi mã xác thực Google qua HTTPS cho máy chủ Nhịp Ví để kiểm tra danh tính và quyền Premium. Máy chủ lưu mã người dùng Google, mã tài khoản Nhịp Ví, thời điểm tạo và hạn Premium nếu có. Máy chủ không lưu tên, email hoặc nội dung sổ qua tính năng này. Thiết bị lưu thông tin quyền truy cập trong kho bảo mật để dùng ngoại tuyến tối đa 24 giờ. Sau khi khởi động lại thiết bị, bạn cần kết nối mạng để xác minh lại Premium. Đăng xuất sẽ xóa thông tin tài khoản được ứng dụng lưu trên máy, còn sổ được giữ nguyên."
     },
     {
       "heading": "Thanh toán Google Play",
@@ -34,8 +34,8 @@
       "text": "Nhịp Ví lưu sổ trên thiết bị, không bán dữ liệu và không tự đồng bộ sổ lên máy chủ. Từ phiên bản 0.2.0, ứng dụng Android có quyền truy cập Internet. Bạn vẫn có thể ghi chép và xem báo cáo khi không có mạng. Dịch vụ lưu trữ bạn chọn để sao lưu xử lý tệp theo chính sách riêng."
     },
     {
-      "heading": "Quảng cáo thử nghiệm",
-      "text": "Các bản Android đến 0.1.2 không có quảng cáo. Bản thử nghiệm dùng quảng cáo mẫu hoặc chế độ thử nghiệm theo phiên bản của AdMob. Bản Android công khai có thể hiển thị quảng cáo ở Tổng quan và Báo cáo. Quảng cáo mặc định tắt và không hiển thị khi Premium đang có hiệu lực. Bạn có thể bật hoặc tắt trong Cài đặt. Khi cần, Google hiển thị biểu mẫu xin phép và bạn có thể thay đổi lựa chọn trong Quyền riêng tư quảng cáo. Khi bật, ứng dụng yêu cầu quảng cáo không cá nhân hóa qua Google Mobile Ads. Google có thể thu thập và chia sẻ địa chỉ IP (để ước tính vị trí gần đúng), thông tin thiết bị, mã nhận dạng, tương tác và dữ liệu chẩn đoán để cung cấp quảng cáo, phân tích và phòng chống gian lận. Nhịp Ví không đưa số dư, giao dịch, ảnh, ghi chú hoặc danh mục vào yêu cầu quảng cáo. Khi tắt, ứng dụng ngừng yêu cầu quảng cáo mới. Chính sách của Google tại https://policies.google.com/privacy?hl=vi."
+      "heading": "Quảng cáo và lựa chọn của bạn",
+      "text": "Bạn có thể chọn xem quảng cáo ở Tổng quan và Báo cáo trên Android. Quảng cáo mặc định tắt và không hiển thị khi Premium đang có hiệu lực. Bạn có thể bật hoặc tắt trong Cài đặt. Khi cần, Google hiển thị biểu mẫu xin phép và bạn có thể thay đổi lựa chọn trong Quyền riêng tư quảng cáo. Khi bật, ứng dụng yêu cầu quảng cáo không cá nhân hóa qua Google Mobile Ads. Google có thể thu thập và chia sẻ địa chỉ IP (để ước tính vị trí gần đúng), thông tin thiết bị, mã nhận dạng, tương tác và dữ liệu chẩn đoán để cung cấp quảng cáo, phân tích và phòng chống gian lận. Nhịp Ví không đưa số dư, giao dịch, ảnh, ghi chú hoặc danh mục vào yêu cầu quảng cáo. Khi tắt, ứng dụng ngừng yêu cầu quảng cáo mới. Chính sách của Google tại https://policies.google.com/privacy?hl=vi."
     },
     {
       "heading": "Sao lưu và khôi phục",
@@ -48,7 +48,7 @@
     {
       "id": "delete",
       "heading": "Lưu giữ và xóa",
-      "text": "Sổ được giữ trên thiết bị cho đến khi bạn xóa dữ liệu. Bạn có thể sửa hoặc xóa từng giao dịch. Để xóa toàn bộ sổ Android, vào Cài đặt hệ thống → Ứng dụng → Nhịp Ví → Bộ nhớ → Xóa dữ liệu. Thao tác này không thể hoàn tác. Hãy tự xóa ảnh gốc và các bản sao đã xuất ở nơi lưu nếu không còn cần. Với bản hỗ trợ đăng nhập, vào Tiện ích → Cài đặt → Xóa tài khoản Nhịp Ví để xóa tài khoản và quyền Premium khỏi máy chủ. Nếu không dùng được ứng dụng, gửi yêu cầu xóa đến baopg.dev@gmail.com và cung cấp mã tài khoản nếu có. Chúng tôi sẽ yêu cầu xác minh quyền sở hữu trước khi xóa. Không gửi mật khẩu hoặc mã xác thực. Việc xóa tài khoản Nhịp Ví không xóa tài khoản Google hoặc sổ cục bộ."
+      "text": "Sổ được giữ trên thiết bị cho đến khi bạn xóa dữ liệu. Bạn có thể sửa hoặc xóa từng giao dịch. Để xóa toàn bộ sổ Android, vào Cài đặt hệ thống → Ứng dụng → Nhịp Ví → Bộ nhớ → Xóa dữ liệu. Thao tác này không thể hoàn tác. Hãy tự xóa ảnh gốc và các bản sao đã xuất ở nơi lưu nếu không còn cần. Để xóa tài khoản, vào Tiện ích → Cài đặt → Xóa tài khoản Nhịp Ví để xóa tài khoản và quyền Premium cùng lịch sử xác minh giao dịch mua khỏi máy chủ. Việc xóa không hủy gia hạn. Bạn cần hủy đăng ký trong Google Play nếu muốn ngừng thanh toán. Nếu không dùng được ứng dụng, gửi yêu cầu xóa đến baopg.dev@gmail.com và cung cấp mã tài khoản nếu có. Chúng tôi sẽ yêu cầu xác minh quyền sở hữu trước khi xóa. Không gửi mật khẩu hoặc mã xác thực. Việc xóa tài khoản Nhịp Ví không xóa tài khoản Google hoặc sổ cục bộ."
     },
     {
       "heading": "Liên hệ",

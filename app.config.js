@@ -11,6 +11,14 @@ module.exports = ({ config }) => {
   const testVersion = process.env.NHIP_VI_ADMOB_TEST_VERSION;
   const testProfile = process.env.EAS_BUILD_PROFILE === 'admob-test';
   const live = process.env.NHIP_VI_LIVE_ADS === '1';
+  if (
+    process.env.EAS_BUILD_PROFILE === 'play-public' &&
+    (!live || config.extra?.adMobTestVersion || config.version === '0.3.2')
+  ) {
+    throw Error(
+      'Public builds must use live slots outside the AdMob test version',
+    );
+  }
   if (testProfile || testVersion) {
     if (
       !testProfile ||
