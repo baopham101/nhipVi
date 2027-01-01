@@ -7,7 +7,7 @@
     "version": "0.3.2",
     "userInterfaceStyle": "automatic",
     "orientation": "default",
-    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 16 },
+    "android": { "allowBackup": false, "package": "com.nhipvi.app", "versionCode": 17 },
     "ios": { "supportsTablet": true },
     "plugins": [
       "expo-font",

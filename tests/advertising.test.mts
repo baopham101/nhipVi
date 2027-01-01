@@ -1,4 +1,9 @@
-import { liveUnits, mayRequestAd } from '../src/services/advertising.ts';
+import {
+  liveUnits,
+  mayRequestAd,
+  adIssue,
+  resolveConsent,
+} from '../src/services/advertising.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -130,9 +135,24 @@ test('AdMob Test apps uses the assigned units only for the approved Android buil
   assert.throws(() => configure({ config: { ...expo, version: '0.3.3' } }));
   assert.throws(() =>
     configure({
-      config: { ...expo, android: { ...expo.android, versionCode: 17 } },
+      config: { ...expo, android: { ...expo.android, versionCode: 18 } },
     }),
   );
   process.env.NHIP_VI_LIVE_ADS = '1';
   assert.throws(() => configure({ config: expo }));
+});
+
+test('UMP failure only permits a request when Google still allows it', async () => {
+  const fail = async () => {
+    throw Error('offline');
+  };
+  const allow = async () => ({ canRequestAds: true });
+  const deny = async () => ({ canRequestAds: false });
+  assert.equal((await resolveConsent(fail, allow)).canRequestAds, true);
+  await assert.rejects(resolveConsent(fail, deny), /offline/);
+  assert.equal((await resolveConsent(deny, allow)).canRequestAds, false);
+});
+test('test diagnostics distinguish network errors from unavailable inventory', () => {
+  assert.notEqual(adIssue('no-fill'), adIssue('network-error'));
+  assert.equal(adIssue('no-fill'), adIssue('mediation-no-fill'));
 });

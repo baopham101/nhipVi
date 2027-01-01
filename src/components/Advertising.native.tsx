@@ -107,6 +107,36 @@ export function AdPreference() {
           đoán và tương tác quảng cáo. Ứng dụng không gửi nội dung sổ cho
           Google.
         </AppText>
+        {!!appTest && active && (
+          <>
+            <AppText variant="caption" color={c.sub}>
+              Xem dưới Ngân sách ở Tổng quan hoặc dưới biểu đồ danh mục ở Báo
+              cáo.
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              style={{ minHeight: 44, justifyContent: 'center' }}
+              onPress={async () => {
+                try {
+                  await prepare();
+                  if (enabled())
+                    await (await import('./NativePlacement.native')).inspect();
+                } catch {
+                  Alert.alert(
+                    'Chưa mở được Ad Inspector',
+                    'Kiểm tra mạng, cài đặt quyền riêng tư và chế độ Test apps cho phiên bản ' +
+                      appTest +
+                      '.',
+                  );
+                }
+              }}
+            >
+              <AppText variant="strong" color={c.link}>
+                Mở Ad Inspector
+              </AppText>
+            </Pressable>
+          </>
+        )}
         {options && (
           <Pressable
             style={{ minHeight: 44, justifyContent: 'center' }}
@@ -130,7 +160,10 @@ export function AdPreference() {
   );
 }
 
-type PlacementComponent = ComponentType<{ unit?: string }>;
+type PlacementComponent = ComponentType<{
+  unit?: string;
+  diagnostic?: boolean;
+}>;
 let initialized: Promise<PlacementComponent> | undefined;
 function prepare() {
   if (!initialized)
@@ -138,8 +171,13 @@ function prepare() {
       .then(async (module) => {
         if (!enabled()) throw Error('Disabled');
         if (units) {
-          updateConsent(await module.gather());
-          if (!consent || !enabled()) throw Error('Disabled');
+          try {
+            updateConsent(await module.gather());
+          } catch {
+            throw Error('UMP');
+          }
+          if (!consent) throw Error('CONSENT');
+          if (!enabled()) throw Error('Disabled');
         }
         await module.initialize();
         return module.NativePlacement;
@@ -156,6 +194,9 @@ export function NativeAdCard({ placement }: AdCardProps) {
   const premium = usePremium();
   const focused = useIsFocused();
   const allowed = useSyncExternalStore(subscribe, canRequest);
+  const c = useColors();
+  const [attempt, setAttempt] = useState(0);
+  const [issue, setIssue] = useState('');
   const [Placement, setPlacement] = useState<PlacementComponent | null>(null);
   useEffect(() => {
     if (!active || premium || !focused || Placement) return;
@@ -164,14 +205,56 @@ export function NativeAdCard({ placement }: AdCardProps) {
       .then((component) => {
         if (current) setPlacement(() => component);
       })
-      .catch(() => {
-        /* Keep the ledger usable offline. */
+      .catch((error: unknown) => {
+        if (!current || !appTest) return;
+        const code = error instanceof Error ? error.message : '';
+        setIssue(
+          code === 'UMP'
+            ? 'Không cập nhật được quyền riêng tư Google (UMP). Kiểm tra mạng và cấu hình Privacy & messaging.'
+            : code === 'CONSENT'
+              ? 'Google chưa cho phép tải quảng cáo. Kiểm tra quyền riêng tư trong Cài đặt.'
+              : 'Không khởi động được SDK quảng cáo.',
+        );
       });
     return () => {
       current = false;
     };
-  }, [active, premium, focused, Placement]);
+  }, [active, premium, focused, Placement, attempt]);
+  if (appTest && active && focused && !premium && (!Placement || !allowed)) {
+    return (
+      <View
+        style={{
+          backgroundColor: c.card,
+          borderRadius: 16,
+          padding: 14,
+          gap: 6,
+        }}
+      >
+        <AppText variant="strong">Thử nghiệm AdMob</AppText>
+        <AppText variant="caption" color={c.sub}>
+          {issue ||
+            (Placement
+              ? 'Google chưa cho phép tải quảng cáo. Kiểm tra quyền riêng tư quảng cáo trong Cài đặt.'
+              : 'Đang kiểm tra quyền riêng tư và kết nối AdMob…')}
+        </AppText>
+        {!!issue && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setIssue('');
+              setAttempt((n) => n + 1);
+            }}
+            style={{ paddingVertical: 12 }}
+          >
+            <AppText variant="strong" color={c.link}>
+              Thử lại
+            </AppText>
+          </Pressable>
+        )}
+      </View>
+    );
+  }
   return mayRequestAd(active, premium, focused, allowed) && Placement ? (
-    <Placement unit={units?.[placement]} />
+    <Placement unit={units?.[placement]} diagnostic={!!appTest} />
   ) : null;
 }

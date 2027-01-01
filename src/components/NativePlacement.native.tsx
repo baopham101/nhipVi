@@ -1,7 +1,16 @@
-import { Image, Text, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { adIssue, resolveConsent } from '../services/advertising';
+import {
+  Image,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import mobileAds, {
   AdsConsent,
   NativeAdView,
+  NativeMediaView,
   NativeAsset,
   NativeAssetType as Asset,
   TestIds,
@@ -10,20 +19,110 @@ import mobileAds, {
 import { typography as t } from '../theme';
 import { useColors } from '../theme/Appearance';
 
-export const gather = () => AdsConsent.gatherConsent();
+export const gather = () =>
+  resolveConsent(
+    () => AdsConsent.gatherConsent(),
+    () => AdsConsent.getConsentInfo(),
+  );
+export const inspect = () => mobileAds().openAdInspector();
 export const privacy = () => AdsConsent.showPrivacyOptionsForm();
 export const initialize = () => mobileAds().initialize();
-const requestOptions = { requestNonPersonalizedAdsOnly: true };
+const requestOptions = {
+  requestNonPersonalizedAdsOnly: true,
+  startVideoMuted: true,
+};
 
-export function NativePlacement({ unit }: { unit?: string }) {
+export function NativePlacement({
+  unit,
+  diagnostic,
+}: {
+  unit?: string;
+  diagnostic?: boolean;
+}) {
+  const [sample, setSample] = useState(false);
+  return (
+    <AdContent
+      key={String(sample)}
+      unit={sample ? undefined : unit}
+      sample={sample}
+      changeUnit={diagnostic ? () => setSample(!sample) : undefined}
+    />
+  );
+}
+
+function AdContent({
+  unit,
+  sample,
+  changeUnit,
+}: {
+  unit?: string;
+  sample: boolean;
+  changeUnit?: () => void;
+}) {
   const c = useColors();
   const { width, fontScale } = useWindowDimensions();
   const stacked = width / fontScale < 370;
-  const { nativeAd: ad } = useNativeAd({
+  const {
+    nativeAd: ad,
+    status,
+    error,
+    retry,
+  } = useNativeAd({
     adUnitId: unit ?? TestIds.NATIVE,
     requestOptions,
   });
-  if (!ad || ad.mediaContent?.hasVideoContent) return null;
+  if (!ad) {
+    if (!changeUnit) return null;
+    return (
+      <View
+        style={{
+          padding: 14,
+          gap: 6,
+          backgroundColor: c.card,
+          borderRadius: 16,
+        }}
+      >
+        <Text style={[t.small, { color: c.link }]}>
+          {sample ? 'Mẫu Google' : 'Thử nghiệm AdMob'}
+        </Text>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[t.detail, { color: c.ink }]}
+        >
+          {error
+            ? adIssue(status === 'no-fill' ? 'no-fill' : error.reason)
+            : 'Đang tải quảng cáo…'}
+        </Text>
+        {error && (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 18,
+              flexWrap: 'wrap',
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              onPress={retry}
+              style={{ paddingVertical: 12 }}
+            >
+              <Text style={[t.small, { color: c.link }]}>Thử lại</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={changeUnit}
+              style={{ paddingVertical: 12 }}
+            >
+              <Text style={[t.small, { color: c.link }]}>
+                {sample ? 'Dùng mã Nhịp Ví' : 'Thử mẫu Google'}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    );
+  }
   return (
     <NativeAdView nativeAd={ad}>
       <View
@@ -56,7 +155,7 @@ export function NativePlacement({ unit }: { unit?: string }) {
               },
             ]}
           >
-            Quảng cáo
+            {sample ? 'Quảng cáo mẫu Google' : 'Quảng cáo'}
           </Text>
           {ad.advertiser && (
             <NativeAsset assetType={Asset.ADVERTISER}>
@@ -114,6 +213,12 @@ export function NativePlacement({ unit }: { unit?: string }) {
             </NativeAsset>
           )}
         </View>
+        {ad.mediaContent?.hasVideoContent && (
+          <NativeMediaView
+            resizeMode="contain"
+            style={{ width: '100%', aspectRatio: 16 / 9, minHeight: 120 }}
+          />
+        )}
       </View>
     </NativeAdView>
   );

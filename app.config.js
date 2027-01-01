@@ -17,7 +17,7 @@ module.exports = ({ config }) => {
       live ||
       !testVersion ||
       config.version !== testVersion ||
-      config.android?.versionCode !== 16 ||
+      config.android?.versionCode !== 17 ||
       process.env.EAS_BUILD_PLATFORM !== 'android'
     )
       throw Error('Verify the Android version registered in AdMob Test apps');
