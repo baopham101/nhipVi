@@ -5,7 +5,13 @@ import {
   useSyncExternalStore,
   type ComponentType,
 } from 'react';
-import { Switch, View } from 'react-native';
+import Constants from 'expo-constants';
+import {
+  liveUnits,
+  mayRequestAd,
+  type AdCardProps,
+} from '../services/advertising';
+import { Alert, Platform, Pressable, Switch, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { isRunningInExpoGo } from 'expo';
 import storage from 'expo-sqlite/kv-store';
@@ -13,7 +19,46 @@ import { useColors } from '../theme/Appearance';
 import { AppText, styles as s } from './common';
 
 const available = !isRunningInExpoGo();
-const preference = 'admob-test-opt-in-v1';
+const units = liveUnits(
+  Platform.OS,
+  __DEV__,
+  Constants.expoConfig?.extra?.androidNativeAds,
+);
+const preference = units ? 'admob-live-opt-in-v1' : 'admob-test-opt-in-v1';
+const title = units ? 'Quảng cáo không cá nhân hóa' : 'Quảng cáo thử nghiệm';
+let privacyRequired = false;
+let consent = !units;
+const requiresPrivacy = () => privacyRequired;
+const canRequest = () => consent;
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+function updateConsent(info: {
+  canRequestAds: boolean;
+  privacyOptionsRequirementStatus: string;
+}) {
+  privacyRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
+  consent = info.canRequestAds;
+  notify();
+}
+let showing = false;
+async function showOptions() {
+  if (showing) return;
+  showing = true;
+  consent = false;
+  notify();
+  try {
+    const sdk = await import('./NativePlacement.native');
+    updateConsent(await sdk.privacy());
+  } catch {
+    Alert.alert(
+      'Chưa mở được tùy chọn quảng cáo',
+      'Vui lòng kiểm tra kết nối mạng và thử lại.',
+    );
+  } finally {
+    showing = false;
+  }
+}
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -32,6 +77,7 @@ export function AdPreference() {
   const c = useColors();
   const active = useSyncExternalStore(subscribe, enabled);
   const premium = usePremium();
+  const options = useSyncExternalStore(subscribe, requiresPrivacy);
   if (!available || premium) return null;
   return (
     <View
@@ -46,15 +92,26 @@ export function AdPreference() {
       ]}
     >
       <View style={[s.flex, { gap: 4 }]}>
-        <AppText variant="strong">Quảng cáo thử nghiệm</AppText>
+        <AppText variant="strong">{title}</AppText>
         <AppText variant="caption" color={c.sub}>
           Khi bật, Google có thể xử lý địa chỉ IP, mã thiết bị, dữ liệu chẩn
           đoán và tương tác quảng cáo. Ứng dụng không gửi nội dung sổ cho
           Google.
         </AppText>
+        {options && (
+          <Pressable
+            style={{ minHeight: 44, justifyContent: 'center' }}
+            accessibilityRole="button"
+            onPress={showOptions}
+          >
+            <AppText variant="strong" color={c.link}>
+              Quyền riêng tư quảng cáo
+            </AppText>
+          </Pressable>
+        )}
       </View>
       <Switch
-        accessibilityLabel="Quảng cáo thử nghiệm"
+        accessibilityLabel={title}
         value={active}
         onValueChange={toggle}
         trackColor={{ false: c.line, true: c.positive }}
@@ -64,14 +121,19 @@ export function AdPreference() {
   );
 }
 
-let initialized: Promise<ComponentType> | undefined;
+type PlacementComponent = ComponentType<{ unit?: string }>;
+let initialized: Promise<PlacementComponent> | undefined;
 function prepare() {
   if (!initialized)
-    initialized = import('./TestPlacement.native')
+    initialized = import('./NativePlacement.native')
       .then(async (module) => {
         if (!enabled()) throw Error('Disabled');
+        if (units) {
+          updateConsent(await module.gather());
+          if (!consent || !enabled()) throw Error('Disabled');
+        }
         await module.initialize();
-        return module.TestPlacement;
+        return module.NativePlacement;
       })
       .catch((error) => {
         initialized = undefined;
@@ -80,13 +142,14 @@ function prepare() {
   return initialized;
 }
 
-export function NativeAdCard() {
+export function NativeAdCard({ placement }: AdCardProps) {
   const active = useSyncExternalStore(subscribe, enabled);
   const premium = usePremium();
-  const focused = useIsFocused() && !premium;
-  const [Placement, setPlacement] = useState<ComponentType | null>(null);
+  const focused = useIsFocused();
+  const allowed = useSyncExternalStore(subscribe, canRequest);
+  const [Placement, setPlacement] = useState<PlacementComponent | null>(null);
   useEffect(() => {
-    if (!active || !focused || Placement) return;
+    if (!active || premium || !focused || Placement) return;
     let current = true;
     prepare()
       .then((component) => {
@@ -98,6 +161,8 @@ export function NativeAdCard() {
     return () => {
       current = false;
     };
-  }, [active, focused, Placement]);
-  return active && focused && Placement ? <Placement /> : null;
+  }, [active, premium, focused, Placement]);
+  return mayRequestAd(active, premium, focused, allowed) && Placement ? (
+    <Placement unit={units?.[placement]} />
+  ) : null;
 }

@@ -1,4 +1,3 @@
-import { NativeAdCard } from '../../components/Advertising';
 import { SecurityControl } from '../security/Security';
 import {
   ReminderControl,
@@ -245,7 +244,6 @@ export function UtilitiesScreen({
       <ReminderControl />
       <UtilityGrid heading="Quản lý tài chính" items={items} />
       <DataControls />
-      <NativeAdCard />
 
       {panel === 'classify' && <ClassifySheet close={close} />}
     </Page>

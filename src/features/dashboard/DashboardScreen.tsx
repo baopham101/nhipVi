@@ -136,7 +136,7 @@ export function DashboardScreen({
         </Action>
       )}
       <BudgetCard data={data} onPress={() => navigation.navigate('Budgets')} />
-      <NativeAdCard />
+      <NativeAdCard placement="dashboard" />
       <AllocationCard
         data={data}
         onPress={() => navigation.navigate('Reports')}

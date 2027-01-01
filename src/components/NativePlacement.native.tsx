@@ -1,5 +1,6 @@
 import { Image, Text, View, useWindowDimensions } from 'react-native';
 import mobileAds, {
+  AdsConsent,
   NativeAdView,
   NativeAsset,
   NativeAssetType as Asset,
@@ -9,16 +10,17 @@ import mobileAds, {
 import { typography as t } from '../theme';
 import { useColors } from '../theme/Appearance';
 
+export const gather = () => AdsConsent.gatherConsent();
+export const privacy = () => AdsConsent.showPrivacyOptionsForm();
 export const initialize = () => mobileAds().initialize();
 const requestOptions = { requestNonPersonalizedAdsOnly: true };
 
-// Only Google's demo unit is accepted. No account, screen or ledger data enters the request.
-export function TestPlacement() {
+export function NativePlacement({ unit }: { unit?: string }) {
   const c = useColors();
   const { width, fontScale } = useWindowDimensions();
   const stacked = width / fontScale < 370;
   const { nativeAd: ad } = useNativeAd({
-    adUnitId: TestIds.NATIVE,
+    adUnitId: unit ?? TestIds.NATIVE,
     requestOptions,
   });
   if (!ad || ad.mediaContent?.hasVideoContent) return null;

@@ -7,6 +7,34 @@ module.exports = ({ config }) => {
   ) {
     throw Error('Production requires the personal ledger and the Play package');
   }
+  // Real ads require an explicit public Android build. The production profile
+  // is also used for Internal Testing and must retain Google's sample IDs.
+  if (process.env.NHIP_VI_LIVE_ADS === '1') {
+    if (
+      process.env.EAS_BUILD_PROFILE !== 'play-public' ||
+      process.env.NHIP_VI_EMULATOR !== '0' ||
+      process.env.EXPO_PUBLIC_DEMO !== '0' ||
+      config.android?.package !== 'com.nhipvi.app' ||
+      process.env.EAS_BUILD_PLATFORM === 'ios'
+    )
+      throw Error('Live ads require the public Android profile');
+    const publisher = 'ca-app-pub-6727108646518405';
+    config = {
+      ...config,
+      plugins: config.plugins.map((entry) =>
+        Array.isArray(entry) && entry[0] === 'react-native-google-mobile-ads'
+          ? [entry[0], { ...entry[1], androidAppId: publisher + '~4184597366' }]
+          : entry,
+      ),
+      extra: {
+        ...config.extra,
+        androidNativeAds: {
+          dashboard: publisher + '/4230285668',
+          reports: publisher + '/1220978944',
+        },
+      },
+    };
+  }
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
   if (iosClientId) {
     if (!/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(iosClientId))

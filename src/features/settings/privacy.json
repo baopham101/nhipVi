@@ -35,7 +35,7 @@
     },
     {
       "heading": "Quảng cáo thử nghiệm",
-      "text": "Các bản Android đến 0.1.2 không có quảng cáo. Các bản thử nghiệm 0.2.0 và 0.2.1 cho phép bật hoặc tắt quảng cáo mẫu trong Cài đặt, mặc định tắt. Khi bật, ứng dụng yêu cầu quảng cáo không cá nhân hóa qua Google Mobile Ads. Google có thể thu thập và chia sẻ địa chỉ IP (để ước tính vị trí gần đúng), thông tin thiết bị, mã nhận dạng, tương tác và dữ liệu chẩn đoán để cung cấp quảng cáo, phân tích và phòng chống gian lận. Nhịp Ví không đưa số dư, giao dịch, ảnh, ghi chú hoặc danh mục vào yêu cầu quảng cáo. Khi tắt, ứng dụng ngừng yêu cầu quảng cáo mới. Chính sách của Google tại https://policies.google.com/privacy?hl=vi."
+      "text": "Các bản Android đến 0.1.2 không có quảng cáo. Bản thử nghiệm dùng quảng cáo mẫu. Bản Android công khai có thể hiển thị quảng cáo ở Tổng quan và Báo cáo. Quảng cáo mặc định tắt và không hiển thị khi Premium đang có hiệu lực. Bạn có thể bật hoặc tắt trong Cài đặt. Khi cần, Google hiển thị biểu mẫu xin phép và bạn có thể thay đổi lựa chọn trong Quyền riêng tư quảng cáo. Khi bật, ứng dụng yêu cầu quảng cáo không cá nhân hóa qua Google Mobile Ads. Google có thể thu thập và chia sẻ địa chỉ IP (để ước tính vị trí gần đúng), thông tin thiết bị, mã nhận dạng, tương tác và dữ liệu chẩn đoán để cung cấp quảng cáo, phân tích và phòng chống gian lận. Nhịp Ví không đưa số dư, giao dịch, ảnh, ghi chú hoặc danh mục vào yêu cầu quảng cáo. Khi tắt, ứng dụng ngừng yêu cầu quảng cáo mới. Chính sách của Google tại https://policies.google.com/privacy?hl=vi."
     },
     {
       "heading": "Sao lưu và khôi phục",

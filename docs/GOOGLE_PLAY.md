@@ -114,3 +114,10 @@ Bản 0.2.7 (11) dùng Google Play Billing trên Android. Tải AAB lên Interna
 2. Dùng tài khoản thử còn hạn. Bật chế độ máy bay, đóng hẳn và mở lại ứng dụng trên Android. Khi máy đọc được bộ đếm khởi động, Premium vẫn hoạt động trong thời hạn còn lại, tối đa 24 giờ từ lần xác minh.
 3. Dùng thuê bao thử đã hủy gia hạn trên máy thử. Chỉnh lùi đồng hồ, đợi quá thời hạn thực, đưa ứng dụng về nền rồi mở lại. Quyền nâng cao phải ngừng và sổ vẫn dùng được. Bật lại ngày giờ tự động.
 4. Với gói còn hạn đã xác minh, khởi động lại máy khi ngoại tuyến. Kiểm tra sổ, kết nối mạng rồi chọn “Kiểm tra lại gói”. Quyền phải khôi phục mà không cần mua lại.
+
+### Quảng cáo Native trên Android
+
+- Bản phát triển, máy ảo, Internal Testing và Closed Testing dùng cấu hình mặc định hoặc profile production với quảng cáo mẫu. Không nhấp quảng cáo thật để kiểm tra.
+- Chỉ profile play-public dùng App ID Android và hai mã vị trí thật. Phải tạo lại cấu hình native từ app.config.js trước khi build, không dùng lại thư mục Android đã tạo từ profile thử nghiệm. Tăng versionCode trước khi tải AAB mới lên. Kiểm tra APPLICATION_ID của Google Mobile Ads trong manifest và hai vị trí trong extra.androidNativeAds của cùng một bản.
+- Trong AdMob → Privacy & messaging, cấu hình và xuất bản các thông báo áp dụng cho thị trường phân phối. Kiểm tra UMP trên thiết bị thử, khai báo quảng cáo và Data safety, liên kết trang Google Play khi công khai và hoàn tất bước xác minh ứng dụng AdMob.
+- Tùy chọn quảng cáo thật mặc định tắt và tách khỏi cài đặt mẫu. Nếu bật, kiểm tra Tổng quan và Báo cáo, chuyển tab, tắt quảng cáo, nâng cấp Premium, mở lại ứng dụng và thử khi mất mạng. Không hiển thị ở Tiện ích. Nút Quyền riêng tư quảng cáo xuất hiện trong Cài đặt khi UMP yêu cầu.

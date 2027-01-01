@@ -272,7 +272,7 @@ export function ReportScreen() {
         compare={() => compare(true)}
       />
       <CategoryBreakdown rows={totals.rows} hidden={hidden} />
-      <NativeAdCard />
+      <NativeAdCard placement="reports" />
       {comparing &&
         (premium ? (
           <Comparison close={() => compare(false)} />

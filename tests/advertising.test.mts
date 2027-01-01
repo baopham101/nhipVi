@@ -1,3 +1,4 @@
+import { liveUnits, mayRequestAd } from '../src/services/advertising.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -47,4 +48,59 @@ test('release allows network access but removes Android advertising ID permissio
   ]) {
     assert.ok(blocked.includes(permission));
   }
+});
+
+test('only public Android builds include distinct Nhịp Ví placements', (t) => {
+  const configure = require('../app.config.js');
+  const profiles = require('../eas.json').build;
+  const before = process.env;
+  t.after(() => {
+    process.env = before;
+  });
+  process.env = { ...profiles.production.env, EAS_BUILD_PROFILE: 'production' };
+  assert.deepEqual(configure({ config: expo }), expo);
+  process.env = {
+    ...profiles['play-public'].env,
+    EAS_BUILD_PROFILE: 'play-public',
+    EAS_BUILD_PLATFORM: 'android',
+  };
+  const app = configure({ config: expo });
+  const ids = app.extra.androidNativeAds;
+  assert.equal(
+    app.plugins[1][1].androidAppId,
+    'ca-app-pub-6727108646518405~4184597366',
+  );
+  assert.equal(app.plugins[1][1].delayAppMeasurementInit, true);
+  assert.deepEqual(liveUnits('android', false, ids), {
+    dashboard: 'ca-app-pub-6727108646518405/4230285668',
+    reports: 'ca-app-pub-6727108646518405/1220978944',
+  });
+  assert.equal(liveUnits('android', true, ids), null);
+  assert.equal(liveUnits('ios', false, ids), null);
+  assert.equal(
+    liveUnits('android', false, { ...ids, reports: ids.dashboard }),
+    null,
+  );
+  assert.equal(liveUnits('android', false, undefined), null);
+  for (const override of [
+    { NHIP_VI_EMULATOR: '1' },
+    { EXPO_PUBLIC_DEMO: '1' },
+    { EAS_BUILD_PROFILE: 'production' },
+    { EAS_BUILD_PLATFORM: 'ios' },
+  ]) {
+    process.env = {
+      ...profiles['play-public'].env,
+      EAS_BUILD_PROFILE: 'play-public',
+      ...override,
+    };
+    assert.throws(() => configure({ config: expo }), /public Android/);
+  }
+});
+
+test('ad request needs opt-in, focus, permission and a free account', () => {
+  assert.equal(mayRequestAd(true, false, true, true), true);
+  assert.equal(mayRequestAd(false, false, true, true), false);
+  assert.equal(mayRequestAd(true, true, true, true), false);
+  assert.equal(mayRequestAd(true, false, false, true), false);
+  assert.equal(mayRequestAd(true, false, true, false), false);
 });
