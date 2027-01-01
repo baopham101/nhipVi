@@ -20,6 +20,7 @@ import {
   type Archive,
 } from '../../services/backup';
 import { transactionsCsv } from '../../services/csv';
+import { hasPremium } from '../../services/accountState';
 import { cycleFor, dateLabel, localDate } from '../../services/cycle';
 import { pickArchive, readImage, saveFile } from '../../database/files';
 import { useColors } from '../../theme/Appearance';
@@ -68,12 +69,9 @@ export function DataSheet({ mode, close }: Props) {
     }
   }
   async function save() {
+    if (csv && !hasPremium()) return 'Bạn cần Premium để xuất CSV.';
     const name =
-      'NhipVi-' +
-      (state.demo ? 'mau-' : '') +
-      localDate() +
-      '-' +
-      Date.now();
+      'NhipVi-' + (state.demo ? 'mau-' : '') + localDate() + '-' + Date.now();
     const raw = csv
       ? transactionsCsv({ ...state, entries })
       : await createArchive(state, localDate(), state.demo, readImage);

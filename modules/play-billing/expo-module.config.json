@@ -1,0 +1,4 @@
+{
+  "platforms": ["android"],
+  "android": { "modules": ["app.nhipvi.billing.PlayBillingModule"] }
+}

@@ -1,4 +1,16 @@
+const kinds = [
+  'monthly',
+  'yearly',
+  'manual',
+  'lifetime',
+  'subscription',
+  'expired',
+] as const;
+const renewals = ['renewing', 'cancelled', 'grace'] as const;
 export interface Account {
+  premiumKind?: (typeof kinds)[number];
+  renewal?: (typeof renewals)[number];
+  billingId?: string;
   accountId: string;
   checkedAt: string;
   premiumUntil: string | null;
@@ -25,11 +37,36 @@ export function parseAccount(value: unknown): Account {
   )
     throw Error('Invalid entitlement');
   return {
+    ...(v.premiumKind && kinds.includes(v.premiumKind)
+      ? { premiumKind: v.premiumKind }
+      : {}),
+    ...(v.renewal && renewals.includes(v.renewal)
+      ? { renewal: v.renewal }
+      : {}),
+    ...(typeof v.billingId === 'string' && /^[0-9a-f]{64}$/.test(v.billingId)
+      ? { billingId: v.billingId }
+      : {}),
     accountId: v.accountId,
     plan: v.plan,
     checkedAt: v.checkedAt,
     premiumUntil: v.premiumUntil,
   };
+}
+export function membership(account: Account | null, premium: boolean) {
+  if (!premium) {
+    if (account?.plan === 'premium') return 'unverified';
+    return account?.premiumKind === 'expired' ||
+      account?.premiumKind === 'manual'
+      ? 'expired'
+      : 'free';
+  }
+  if (
+    account?.premiumKind === 'lifetime' ||
+    account?.premiumUntil?.startsWith('9999')
+  )
+    return 'lifetime';
+  if (account?.premiumKind === 'manual') return 'manual';
+  return account?.renewal ?? 'active';
 }
 export function premiumValid(account: CachedAccount | null, now = Date.now()) {
   if (!account?.subject || account.plan !== 'premium' || !account.premiumUntil)

@@ -1,3 +1,5 @@
+import { recoverPurchase } from '../../services/playStore';
+import { PremiumSuccess } from '../premium/PremiumSuccess';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -39,7 +41,16 @@ export function AccountSession() {
       clearInterval(timer);
     };
   }, []);
-  const { notice } = useAccount();
+  const { notice, account, completion } = useAccount();
+  useEffect(() => {
+    if (!account?.billingId) return;
+    void recoverPurchase();
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void recoverPurchase();
+    });
+    return () => listener.remove();
+  }, [account?.billingId]);
+  if (completion) return <PremiumSuccess kind={completion} />;
   return notice ? <AccountNotice key={notice.text} {...notice} /> : null;
 }
 

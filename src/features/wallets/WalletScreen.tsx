@@ -1,4 +1,5 @@
 import { usePremium } from '../../services/accountState';
+import { PremiumSheet } from '../premium/PremiumSheet';
 import { colors as swatches } from '../../theme';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -255,24 +256,7 @@ export function WalletScreen({
         </AppButton>
       </View>
       {showLimit && (
-        <Sheet title="Giới hạn ví miễn phí" close={() => setShowLimit(false)}>
-          <AppText>
-            Gói miễn phí cho phép dùng cùng lúc 2 ví và chuyển tiền giữa hai ví.
-          </AppText>
-          <AppText color={c.sub}>
-            Bạn có thể đổi tên ví hiện có. Để thêm ví mới, hãy chọn “Ngừng sử
-            dụng” trong chi tiết ví cho đến khi còn một ví đang dùng. Số dư và
-            lịch sử vẫn được giữ lại.
-          </AppText>
-          <AppButton
-            onPress={() => {
-              filter(false);
-              setShowLimit(false);
-            }}
-          >
-            Xem ví đang dùng
-          </AppButton>
-        </Sheet>
+        <PremiumSheet feature="wallets" close={() => setShowLimit(false)} />
       )}
       {panel && (
         <Sheet

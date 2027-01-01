@@ -1,4 +1,5 @@
 import { NativeAdCard } from '../../components/Advertising';
+import { UpdateBanner } from '../updates/PlayUpdates';
 import { SwipeTransaction } from '../transactions/SwipeTransaction';
 import { lookup } from '../../services/categories';
 import { Details } from '../transactions/Details';
@@ -112,6 +113,7 @@ export function DashboardScreen({
           </Action>
         ))}
       </View>
+      <UpdateBanner />
       <PeriodCard data={data} onPress={() => open('period')} />
       {!!alerts.length && (
         <Action

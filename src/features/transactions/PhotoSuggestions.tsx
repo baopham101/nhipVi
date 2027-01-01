@@ -10,6 +10,18 @@ import { money } from '../../services/ledger';
 import { suggestions, type Suggestion } from '../../services/ocr';
 import { types } from '../../services/transactions';
 import { useSession } from '../../store';
+import { hasPremium, usePremium } from '../../services/accountState';
+import { scanUsage } from '../../services/scanUsage';
+import { freeLimits } from '../../services/plans';
+import { PremiumSheet } from '../premium/PremiumSheet';
+
+function remainingScans() {
+  try {
+    return scanUsage()?.remaining() ?? null;
+  } catch {
+    return null;
+  }
+}
 
 const reader = requireOptionalNativeModule<{
   read: (uri: string) => Promise<string>;
@@ -26,8 +38,15 @@ export function PhotoSuggestions({ images, apply }: Props) {
   const [message, setMessage] = useState('');
   const [text, setText] = useState('');
   const [choice, choose] = useState(-1);
+  const premium = usePremium();
+  const [limited, limit] = useState(false);
+  const remaining = reader && !premium ? remainingScans() : null;
   async function scan() {
     if (busy) return;
+    if (reader && !hasPremium() && remainingScans() === 0) {
+      limit(true);
+      return;
+    }
     setBusy(true);
     setRows([]);
     choose(-1);
@@ -47,6 +66,15 @@ export function PhotoSuggestions({ images, apply }: Props) {
           failed.push(i + 1);
         }
       }
+      if (
+        results.length &&
+        reader &&
+        !hasPremium() &&
+        !scanUsage()?.consume()
+      ) {
+        limit(true);
+        return;
+      }
       setRows(results);
       if (failed.length)
         setMessage(
@@ -55,6 +83,10 @@ export function PhotoSuggestions({ images, apply }: Props) {
             : 'Không tìm thấy số tiền') +
             '. Hãy kiểm tra lại hoặc nhập tay bên dưới.',
         );
+    } catch {
+      setMessage(
+        'Không thể cập nhật lượt đọc. Bạn có thể nhập tay hoặc thử lại.',
+      );
     } finally {
       setBusy(false);
     }
@@ -110,6 +142,13 @@ export function PhotoSuggestions({ images, apply }: Props) {
               : 'Tìm giao dịch'}
         </AppText>
       </Action>
+      {remaining !== null && (
+        <AppText variant="caption" color={c.sub}>
+          Còn {remaining}/{freeLimits.ocr} lượt miễn phí trong tháng. Một lần
+          đọc thành công tối đa 3 ảnh tính là một lượt.
+        </AppText>
+      )}
+      {limited && <PremiumSheet feature="ocr" close={() => limit(false)} />}
       {!!message && (
         <AppText variant="detail" color={c.amber}>
           {message}

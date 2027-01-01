@@ -1,4 +1,5 @@
 import { hasPremium } from '../services/accountState';
+import { atLimit, exceedsBudgetLimit } from '../services/plans';
 import { planSetup, type Setup } from '../services/setup';
 import { validGoal } from '../services/savings';
 import type { Goal } from '../services/savings.ts';
@@ -282,6 +283,28 @@ export function applyChange(action: UnknownAction) {
     return false;
   const next = session.reducer(prev, action);
   if (prev === next) return true;
+  if (!hasPremium() && !session.actions.restore.match(action)) {
+    const overLimit =
+      (next.goals.length > prev.goals.length &&
+        atLimit('goals', prev.goals.length, false)) ||
+      (next.schedules.length > prev.schedules.length &&
+        atLimit('schedules', prev.schedules.length, false)) ||
+      (session.actions.saveBudget.match(action) &&
+        action.payload.amount > 0 &&
+        exceedsBudgetLimit(
+          prev.budgets,
+          action.payload.scope,
+          cycleFor(prev.today, prev.day, prev.offset),
+          prev.day,
+        ));
+    if (overLimit) {
+      Alert.alert(
+        'Đã đạt giới hạn miễn phí',
+        'Thay đổi chưa được lưu. Xem quyền lợi Premium trong Tiện ích.',
+      );
+      return false;
+    }
+  }
   let saved = next;
   if (localStorageEnabled) {
     try {

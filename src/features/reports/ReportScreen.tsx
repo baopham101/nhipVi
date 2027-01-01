@@ -30,6 +30,8 @@ import { PeriodControls } from '../dashboard/Controls';
 import { Details } from '../transactions/Details';
 import { CashFlowChart } from './CashFlowChart';
 import { Comparison } from './Comparison';
+import { PremiumSheet } from '../premium/PremiumSheet';
+import { usePremium } from '../../services/accountState';
 
 interface CategoryProps {
   rows: Entry[];
@@ -160,6 +162,7 @@ function CategoryBreakdown({ rows, hidden }: CategoryProps) {
 }
 
 export function ReportScreen() {
+  const premium = usePremium();
   const c = useColors();
   const { entries, today, day, offset, hidden } = useSession((state) => state);
   const dispatch = useAppDispatch();
@@ -270,7 +273,12 @@ export function ReportScreen() {
       />
       <CategoryBreakdown rows={totals.rows} hidden={hidden} />
       <NativeAdCard />
-      {comparing && <Comparison close={() => compare(false)} />}
+      {comparing &&
+        (premium ? (
+          <Comparison close={() => compare(false)} />
+        ) : (
+          <PremiumSheet feature="comparison" close={() => compare(false)} />
+        ))}
     </Page>
   );
 }

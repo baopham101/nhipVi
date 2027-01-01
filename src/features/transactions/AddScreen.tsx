@@ -45,6 +45,9 @@ import { applySuggestion } from '../../services/ocr';
 import { SuccessMark } from '../../components/SuccessMark';
 import { Images } from './Images';
 import { Summary } from './Details';
+import { PremiumSheet } from '../premium/PremiumSheet';
+import { atLimit } from '../../services/plans';
+import { hasPremium } from '../../services/accountState';
 
 const transactionTypes = Object.keys(types) as Entry['type'][];
 type Props = BottomTabScreenProps<Tabs, 'Add'>;
@@ -115,6 +118,9 @@ function Form({ route, navigation }: Props) {
   const [assisted, markAssisted] = useState(false);
   const [photo, mode] = useState(false);
   const [review, show] = useState(false);
+  const [limited, limit] = useState(false);
+  const noScheduleSlot = () =>
+    !original && atLimit('schedules', schedules.length, hasPremium());
   const [saved, finish] = useState(false);
   const patch = (delta: Partial<Draft>) =>
     update((prev) => ({ ...prev, ...delta }));
@@ -138,6 +144,11 @@ function Form({ route, navigation }: Props) {
 
   function save() {
     if (blocked || saved) return;
+    if ((planning || d.frequency !== frequencies[0]) && noScheduleSlot()) {
+      show(false);
+      limit(true);
+      return;
+    }
     if (planning) {
       if (
         !dispatch(
@@ -306,7 +317,11 @@ function Form({ route, navigation }: Props) {
                     label="Lặp lại"
                     items={frequencies}
                     value={d.frequency}
-                    choose={(frequency) => patch({ frequency })}
+                    choose={(frequency) => {
+                      if (frequency !== frequencies[0] && noScheduleSlot())
+                        limit(true);
+                      else patch({ frequency });
+                    }}
                   />
                 )}
                 {(!original || planning) && d.frequency === 'Tùy chỉnh' && (
@@ -400,6 +415,9 @@ function Form({ route, navigation }: Props) {
                   : 'Lưu giao dịch'}
           </AppButton>
         </View>
+        {limited && (
+          <PremiumSheet feature="schedules" close={() => limit(false)} />
+        )}
         {review && (
           <Sheet title="Kiểm tra giao dịch" close={() => show(false)}>
             {duplicate && (

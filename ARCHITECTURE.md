@@ -169,3 +169,9 @@ Sheet nhận thao tác kéo ở phần đầu để giữ cuộn nội dung bên
 ## Nhận diện ứng dụng
 
 Biểu tượng Nhịp Ví dùng mẫu A2 chữ NV tại `src/assets/app-icon.png`. Giữ nguyên slug Expo, tên cơ sở dữ liệu, khóa lưu trữ và trường format của bản sao lưu để tương thích với sổ cũ. Tệp xuất mới có tiền tố NhipVi-.
+
+## Premium trên Android
+
+PurchaseSheet lấy giá từ Play qua modules/play-billing. services/billing.ts kiểm tra quyền hiện tại và giao dịch đã sở hữu trước khi mở hộp thoại thanh toán. services/playStore.android.ts xử lý giao dịch khi mua, khôi phục hoặc quay lại ứng dụng. Web và iOS dùng playStore.ts và chỉ hiển thị quyền lợi.
+
+Ứng dụng gửi product và token tới POST /v1/me/play kèm Google ID token. Backend riêng nhipVi_BE liên kết Google subject với obfuscatedAccountId, xác minh sản phẩm qua Google Play Developer API và ghi nhận vào nv_play_purchase. Quyền hiệu lực lấy hạn xa nhất trong các giao dịch đã xác nhận và quyền thủ công nv_premium. Tài khoản lưu tạm trên thiết bị dùng được tối đa 24 giờ, giới hạn theo hạn gói. Dữ liệu sổ SQLite không đi qua luồng thanh toán.

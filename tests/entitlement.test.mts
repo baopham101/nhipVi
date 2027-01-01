@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   parseAccount,
   premiumValid,
+  membership,
   apiEndpoint,
 } from '../src/services/entitlement.ts';
 import { defaultWallets, walletProblem } from '../src/services/wallets.ts';
@@ -31,6 +32,34 @@ test('Premium is bounded by server validity and one day of offline access', () =
   assert.equal(premiumValid(account, now - 1), false);
   assert.equal(premiumValid({ ...account, plan: 'free' }, now), false);
   assert.equal(premiumValid(null, now), false);
+});
+test('membership separates cancellation, renewal, lifetime and expired access', () => {
+  for (const renewal of ['renewing', 'cancelled', 'grace']) {
+    const plan = parseAccount({ ...account, premiumKind: 'monthly', renewal });
+    assert.equal(plan.premiumKind, 'monthly');
+    assert.equal(membership(plan, true), renewal);
+    assert.equal(membership(plan, false), 'unverified');
+  }
+  assert.equal(
+    membership(parseAccount({ ...account, renewal: 'unknown' }), true),
+    'active',
+  );
+  assert.equal(
+    membership({ ...account, premiumKind: 'manual' }, true),
+    'manual',
+  );
+  assert.equal(
+    membership({ ...account, premiumUntil: '9999-12-31T00:00:00Z' }, true),
+    'lifetime',
+  );
+  assert.equal(
+    membership(
+      { ...account, plan: 'free', premiumUntil: null, premiumKind: 'expired' },
+      false,
+    ),
+    'expired',
+  );
+  assert.equal(membership(null, false), 'free');
 });
 test('malformed plans and insecure API origins fail closed', () => {
   assert.throws(() => parseAccount({ ...account, plan: 'admin' }));

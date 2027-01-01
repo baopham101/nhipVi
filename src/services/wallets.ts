@@ -1,5 +1,6 @@
 import { money, type Entry } from './ledger.ts';
 import { colors } from '../theme/index.ts';
+import { freeLimits } from './plans.ts';
 
 export const kinds = {
   cash: 'Tiền mặt',
@@ -74,7 +75,7 @@ export const defaultWallets: Wallet[] = [
     active: true,
   },
 ];
-export const freeWalletLimit = 2;
+export const freeWalletLimit = freeLimits.wallets;
 
 // Only use these templates when completing first-run setup. Existing ledgers
 // and restored backups may contain more wallets and must stay intact.

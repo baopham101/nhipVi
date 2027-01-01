@@ -8,6 +8,12 @@ Nhịp Ví giúp bạn ghi thu chi, theo dõi nhiều ví và quản lý ngân s
 
 Xem [cấu hình Google OAuth, Spring Boot và PostgreSQL](https://github.com/baopham101/nhipVi_BE#readme). Đăng nhập tùy chọn. Sổ tài chính nằm trên thiết bị.
 
+Mở **Tiện ích → Nhịp Ví Premium** để so sánh hai gói. Người chưa đăng nhập và tài khoản miễn phí có 2 ví đang dùng, 2 ngân sách mỗi kỳ (kể cả ngân sách tổng), 3 lịch định kỳ (kể cả lịch tạm dừng) và 2 mục tiêu đã lưu. Khi hết Premium, sổ vẫn giữ các mục hiện có và cho phép chỉnh sửa. Các giới hạn áp dụng khi tạo thêm hoặc kích hoạt lại ví. Khôi phục bản sao không cắt bớt dữ liệu.
+
+Đọc ảnh miễn phí 5 lượt thành công mỗi tháng dương lịch theo giờ Việt Nam trên mỗi thiết bị. Một lượt có thể đọc tối đa 3 ảnh. Bộ đếm nằm ngoài bản sao lưu, không đồng bộ giữa thiết bị và sẽ mất nếu xóa dữ liệu ứng dụng. Nhập tay, đính kèm ảnh và phân tích văn bản dán thủ công không trừ lượt.
+
+Premium bỏ các hạn mức trên, tắt quảng cáo mẫu, mở so sánh chi tiết hai kỳ và xuất CSV. Báo cáo cơ bản, chuyển nội bộ, tùy chỉnh kỳ lương và sao lưu JSON vẫn miễn phí. Android hỗ trợ chọn gói và khôi phục giao dịch Google Play khi máy chủ mở bán. Xem [cấu hình thử nghiệm](docs/GOOGLE_PLAY.md#premium).
+
 ### Chuẩn bị Google Play
 
 [Hồ sơ Android](docs/GOOGLE_PLAY.md) ghi lại mã gói, thông tin cửa hàng và các bước kiểm tra trước phát hành. Dùng `npm run privacy` để tạo lại [trang chính sách](docs/privacy.html). Sau khi thay đổi danh sách quyền trên dự án Android máy ảo đã tạo, chạy `node plugins/withOfflineRelease.js` trước khi build release, rồi kiểm tra bằng `npm run check:apk -- android/app/build/outputs/apk/release/app-release.apk emulator` với ANDROID_HOME đã đặt.

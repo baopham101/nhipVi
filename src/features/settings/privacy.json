@@ -3,7 +3,7 @@
   "name": "Nhịp Ví",
   "url": "https://baopham101.github.io/nhipVi/privacy.html",
   "email": "baopg.dev@gmail.com",
-  "updated": "31/12/2026",
+  "updated": "01/01/2027",
   "sections": [
     {
       "heading": "Dữ liệu trong sổ",
@@ -12,6 +12,10 @@
     {
       "heading": "Tài khoản Google và Premium",
       "text": "Ở bản có hỗ trợ đăng nhập, bạn có thể dùng ứng dụng mà không tạo tài khoản. Khi chọn đăng nhập qua Google, ứng dụng gửi mã xác thực Google qua HTTPS cho máy chủ Nhịp Ví để kiểm tra danh tính và quyền Premium. Máy chủ lưu mã người dùng Google, mã tài khoản Nhịp Ví, thời điểm tạo và hạn Premium nếu có. Máy chủ không lưu tên, email hoặc nội dung sổ qua tính năng này. Thiết bị lưu thông tin quyền truy cập trong kho bảo mật để dùng ngoại tuyến tối đa 24 giờ. Đăng xuất sẽ xóa thông tin tài khoản được ứng dụng lưu trên máy, còn sổ được giữ nguyên."
+    },
+    {
+      "heading": "Thanh toán Google Play",
+      "text": "Khi bạn mua Premium, Google Play nhận mã liên kết tài khoản đã được băm. Máy chủ Nhịp Ví lưu mã giao dịch mua, mã sản phẩm, hạn sử dụng và trạng thái xác nhận để kiểm tra và khôi phục quyền lợi cho đến khi bạn xóa tài khoản. Google Play xử lý thanh toán. Nhịp Ví không nhận số thẻ của bạn. Xóa tài khoản không hủy gia hạn. Hãy quản lý đăng ký trong Google Play."
     },
     {
       "heading": "Ảnh và hóa đơn",

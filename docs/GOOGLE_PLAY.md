@@ -53,7 +53,7 @@ Bạn nhận lương ngày 25? Nhịp Ví giúp bạn xem các khoản chi từ 
 - Đặt ngân sách tổng hoặc theo danh mục và theo dõi số tiền còn lại.
 - Xem các khoản định kỳ sắp đến hạn và đặt lời nhắc.
 - So sánh thu chi giữa các kỳ và theo dõi mục tiêu tiết kiệm.
-- Xuất CSV hoặc tạo bản sao để tự khôi phục khi chuyển thiết bị.
+- Tạo bản sao miễn phí để tự khôi phục khi chuyển thiết bị. Tài khoản Premium có thể xuất CSV và so sánh chi tiết hai kỳ.
 
 Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu trên thiết bị. Hãy sao lưu trước khi xóa dữ liệu hoặc đổi máy. Nhịp Ví chỉ ghi nhận giao dịch và không thực hiện thanh toán hay chuyển tiền thật.
 
@@ -61,7 +61,8 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 
 ## Chuẩn bị bản Android
 
-- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.2.3, mã bản dựng 7. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Mã gói `com.nhipvi.app`, phiên bản thử nội bộ 0.2.9, mã bản dựng 13. Tăng versionCode sau mỗi lần tải lên. Không dùng mã quảng cáo mẫu để kiếm tiền.
+- Từ bản 9, Tổng quan kiểm tra bản cập nhật qua Google Play khi mở ứng dụng và khi quay lại sau ít nhất 15 phút. Chọn **Để sau** chỉ ẩn thông báo cho mã bản dựng đó. Trong **Cài đặt**, người dùng vẫn có thể kiểm tra thủ công. Để thử, cài bản 9 từ Play rồi phân phối một bản có mã lớn hơn cho cùng tài khoản thử nghiệm.
 - Thư mục Android hiện tại phục vụ máy ảo x86_64 với gói `com.oceanfinance.smoketest` và khóa thử. Không dùng APK này để xuất bản. Hai gói có vùng dữ liệu riêng.
 - Hồ sơ production trong eas.json yêu cầu AAB và sổ cá nhân. Dùng thư mục build sạch để Expo tạo lại Android từ cấu hình, bỏ thư mục Android máy ảo. Đảm bảo không đóng gói dữ liệu thật, ảnh kiểm thử riêng, khóa hoặc tệp môi trường. Chỉ dùng dịch vụ build bên ngoài sau khi duyệt việc tải mã nguồn lên. Có thể build cục bộ với khóa tải lên riêng.
 - Trước phát hành, kiểm tra chữ ký và chứng thư, ABI arm64-v8a, target SDK và khả năng chạy trên máy thật. Kiểm tra APK sinh từ AAB bằng `npm run check:apk -- <đường-dẫn-apk> production` với ANDROID_HOME. Công cụ kiểm tra mã gói, cờ debug, quyền thông báo và các quyền bị chặn. Chữ ký và luồng dữ liệu cần kiểm tra riêng.
@@ -80,10 +81,29 @@ Bạn có thể sử dụng Nhịp Ví khi ngoại tuyến. Sổ được lưu t
 | Nội dung | Thông tin cần đối chiếu với bản Android ký cuối |
 | --- | --- |
 | Quyền truy cập | Không cần tài khoản hoặc mua hàng. Chọn Dùng thiết lập mặc định để vào sổ. PIN do người dùng tự đặt sau khi mở ứng dụng. |
-| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.2.3 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
+| Quảng cáo | Đến 0.1.2 không có quảng cáo. Các bản 0.2.0 đến 0.2.9 dùng quảng cáo mẫu Google Mobile Ads, có tùy chọn bật trong Cài đặt. Khai báo có quảng cáo cho bản chứa quảng cáo. Đối chiếu Data safety với SDK và cập nhật trang chính sách trước khi phân phối. |
 | Tài chính | Ghi chép tài chính cá nhân, ngân sách và báo cáo. Không truy cập tài khoản ngân hàng, không giữ tiền hay thực hiện giao dịch. |
 | Tài khoản và xóa dữ liệu | Không tạo tài khoản. Người dùng có thể [xóa dữ liệu cục bộ](https://baopham101.github.io/nhipVi/privacy.html#delete). Tệp xuất cần xóa riêng. |
 | An toàn dữ liệu | Kiểm tra riêng hành vi SDK và chuyển tệp do người dùng chọn. Chưa kết luận về thu thập dữ liệu chẩn đoán của SDK khi chưa xác minh bản phân phối. |
 | Đối tượng và phân loại | Nhà phát hành chọn nhóm tuổi thực tế và trả lời bảng hỏi phân loại nội dung trên Play Console. |
 
 Xem [hướng dẫn chuẩn bị xét duyệt](https://support.google.com/googleplay/android-developer/answer/9859455) và [điều kiện xóa tài khoản](https://support.google.com/googleplay/android-developer/answer/13327111). Đây là thông tin chuẩn bị, chưa gửi tới Google.
+
+## Premium
+
+Bản 0.2.7 (11) dùng Google Play Billing trên Android. Tải AAB lên Internal testing. Giữ nguyên bản thử nội bộ cho tới khi đã thử mua, khôi phục, hủy, gia hạn và hoàn tiền.
+
+| Loại | Mã sản phẩm | Gói cơ sở | Giá tại Việt Nam |
+| --- | --- | --- | --- |
+| Đăng ký tự gia hạn mỗi tháng | nhipvi_premium | monthly | 19.000đ |
+| Đăng ký tự gia hạn mỗi năm | nhipvi_premium | yearly | 149.000đ |
+| Mua một lần, không tiêu thụ | nhipvi_lifetime | Mua vĩnh viễn | 499.000đ |
+
+1. Trong Play Console của com.nhipvi.app, tạo **một** subscription có hai base plan trên, một one-time product có một tùy chọn Buy. Bật bán cho Việt Nam và kích hoạt từng gói. Chưa tạo ưu đãi hoặc thời gian dùng thử. Ứng dụng lấy giá từ Play, chỉ hiển thị giá dự kiến nếu chưa tải được giá.
+2. Thực hiện mục Google Play Billing trong README của kho nhipVi_BE. Xác minh quyền API và cơ sở dữ liệu trước khi bật PLAY_BILLING_ENABLED. Đăng nhập lại hoặc kiểm tra gói để làm mới quyền.
+3. Thêm email thử vào cả Internal testing và License testing. Cài qua Play bằng tài khoản này. Chỉ tiếp tục khi hộp thoại Google Play hiển thị phương thức thanh toán thử. Xem [hướng dẫn thử nghiệm](https://developer.android.com/google/play/billing/test).
+4. Vào Tiện ích → Nhịp Ví Premium. Kiểm tra giá, thời hạn, hủy hộp thoại, thẻ thử từ chối và thanh toán chờ. Không mở Premium khi Google chưa xác nhận. Thử các gói trên tài khoản riêng để tránh mua chồng. Kiểm tra khôi phục bằng đúng tài khoản Google Play và tài khoản Nhịp Ví ban đầu. Xóa tài khoản Nhịp Ví không hủy gia hạn Google Play.
+5. Kiểm tra thu hồi, hết hạn và mất mạng. Xác nhận sổ cũ còn nguyên. Trước khi phát hành, cập nhật chính sách công khai, Data safety và hướng dẫn người đánh giá truy cập các tính năng Premium.
+
+6. Từ bản 11, sau khi máy chủ xác nhận giao dịch mới, kiểm tra dấu tích và thông báo “Mua gói thành công!”. Chọn Tiếp tục rồi mở lại ứng dụng để đảm bảo thông báo chỉ xuất hiện một lần. Khôi phục thủ công có thông báo riêng. Hủy, chờ thanh toán hoặc xác minh thất bại không hiển thị xác nhận mua thành công.
+7. Bản 13 mở Tiện ích → Nhịp Ví Premium. Kiểm tra gói tháng, năm và trọn đời. Hủy gia hạn qua Google Play và quay lại ứng dụng. Xác nhận thời hạn được giữ nguyên, sau đó kiểm tra lại gói khi hết hạn.

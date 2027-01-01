@@ -24,7 +24,8 @@ import { cycleFor, dateLabel, shortDate } from '../../services/cycle';
 import { kinds } from '../../services/wallets';
 import { SecurityControl } from '../security/Security';
 import { UtilityIcon } from '../utilities/UtilityIcon';
-import { DataControls, ReminderControl } from './SharedControls';
+import { DataControls, ReminderControl, PremiumCard } from './SharedControls';
+import { UpdateStatus } from '../updates/PlayUpdates';
 
 function DefaultWallet() {
   const c = useColors();
@@ -131,6 +132,8 @@ export function SettingsScreen({
             Cài đặt ứng dụng
           </AppText>
         </View>
+        <PremiumCard />
+        <UpdateStatus />
         <Action
           accessibilityLabel="Cài đặt chu kỳ"
           onPress={() => navigation.navigate('CycleSettings')}

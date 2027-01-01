@@ -1,4 +1,5 @@
 import { usePremium } from '../../services/accountState';
+import { PlanComparison } from '../premium/PremiumSheet';
 import { useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -38,6 +39,7 @@ export function WalletDetails({
   dismiss,
 }: Props) {
   const premium = usePremium();
+  const [compare, setCompare] = useState(false);
   const c = useColors();
   const { hidden, entries, accounts, schedules, today } = useSession((s) => s);
   const dispatch = useAppDispatch();
@@ -127,7 +129,20 @@ export function WalletDetails({
         <AppButton onPress={transfer}>Chuyển từ ví này</AppButton>
       )}
       {error ? (
-        <AppText color={c.sub}>{error}</AppText>
+        <>
+          <AppText color={c.sub}>{error}</AppText>
+          {!premium && !item.active && (
+            <Action
+              onPress={() => setCompare(!compare)}
+              style={[s.center, { minHeight: 44 }]}
+            >
+              <AppText color={c.link} variant="value">
+                {compare ? 'Thu gọn' : 'Xem quyền lợi Premium'}
+              </AppText>
+            </Action>
+          )}
+          {compare && <PlanComparison />}
+        </>
       ) : (
         <Action
           style={[s.center, { minHeight: 40 }]}

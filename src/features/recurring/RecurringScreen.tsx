@@ -1,4 +1,7 @@
 import { fundingError, balances } from '../../services/wallets';
+import { atLimit } from '../../services/plans';
+import { hasPremium } from '../../services/accountState';
+import { PremiumSheet, PlanUsage } from '../premium/PremiumSheet';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -54,11 +57,16 @@ function List({ route, navigation }: Props) {
   const actual = history.find((e) => e.id === id);
   const close = () => select(undefined);
   function edit(id?: string) {
+    if (!id && atLimit('schedules', schedules.length, hasPremium())) {
+      limit(true);
+      return;
+    }
     close();
     navigation.setParams({ id: undefined });
     navigation.navigate('Add', { schedule: true, id });
   }
   const next = active[0]?.template;
+  const [limited, limit] = useState(false);
   return (
     <SafeAreaView edges={['bottom']} style={s.flex}>
       <Page>
@@ -278,8 +286,12 @@ function List({ route, navigation }: Props) {
         </AppText>
       </Page>
       <View style={[s.page, { backgroundColor: c.card, paddingBottom: 12 }]}>
+        <PlanUsage feature="schedules" count={schedules.length} />
         <AppButton onPress={() => edit()}>＋ Thêm lịch định kỳ</AppButton>
       </View>
+      {limited && (
+        <PremiumSheet feature="schedules" close={() => limit(false)} />
+      )}
       {selected && (
         <Manage
           item={selected}

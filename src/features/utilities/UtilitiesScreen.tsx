@@ -1,6 +1,10 @@
 import { NativeAdCard } from '../../components/Advertising';
 import { SecurityControl } from '../security/Security';
-import { ReminderControl, DataControls } from '../settings/SharedControls';
+import {
+  ReminderControl,
+  DataControls,
+  PremiumCard,
+} from '../settings/SharedControls';
 
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useState } from 'react';
@@ -204,6 +208,7 @@ export function UtilitiesScreen({
           </AppText>
         </Action>
       </View>
+      <PremiumCard />
       <Action onPress={cycle} accessibilityLabel="Cài đặt kỳ lương">
         <OceanCard style={{ minHeight: 128, gap: 5, justifyContent: 'center' }}>
           <AppText variant="value" color={c.onAction}>

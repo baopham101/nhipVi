@@ -31,6 +31,9 @@ import {
   type Budget,
 } from '../../services/budgets';
 import { BudgetEditor } from './BudgetEditor';
+import { usePremium } from '../../services/accountState';
+import { exceedsBudgetLimit, freeLimits } from '../../services/plans';
+import { PremiumSheet, PlanUsage } from '../premium/PremiumSheet';
 import { TotalCard, CategoryRow, statusColor } from './BudgetCard';
 
 type Panel = { mode: 'pick' } | { mode: 'details' | 'edit'; scope: Scope };
@@ -39,6 +42,7 @@ export function BudgetScreen({
 }: BottomTabScreenProps<Tabs, 'Budgets'>) {
   const c = useColors();
   const data = useDashboard();
+  const premium = usePremium();
   const { budget, period, hidden, budgets, entries, day, offset } = data;
   const dispatch = useAppDispatch();
   const [panel, set] = useState<Panel | null>(null);
@@ -54,6 +58,7 @@ export function BudgetScreen({
       ? budgetFor(panel.scope, budgets, entries, period, day)
       : null;
   const editable = offset >= 0;
+  const count = list.length + Number(budget.base > 0);
   return (
     <SafeAreaView style={s.flex} edges={['bottom']}>
       <Page>
@@ -131,6 +136,7 @@ export function BudgetScreen({
                 : undefined
             }
           />
+          <PlanUsage feature="budgets" count={count} />
           {!list.length && (
             <AppText variant="detail" color={c.sub}>
               Chưa đặt hạn mức theo danh mục cho kỳ này.
@@ -154,46 +160,57 @@ export function BudgetScreen({
           tổng. Chuyển nội bộ không tính vào chi tiêu.
         </AppText>
       </Page>
-      {panel && (
-        <Sheet
-          close={close}
-          title={
-            panel.mode === 'pick'
-              ? 'Chọn danh mục'
-              : titleFor(panel.scope, data.catalog)
-          }
-        >
-          {panel.mode === 'pick'
-            ? available.map((k) => (
-                <Action
-                  key={k}
-                  onPress={() => edit(k)}
-                  style={[s.row, { minHeight: 44, gap: 12 }]}
-                >
-                  <CategoryIcon category={k} />
-                  <AppText variant="value" style={s.flex}>
-                    {lookup(data.catalog, k).name}
-                  </AppText>
-                  <Icon name="right" />
-                </Action>
-              ))
-            : selected &&
-              (panel.mode === 'edit' ? (
-                hidden ? (
-                  <AppButton onPress={() => dispatch(actions.togglePrivacy())}>
-                    Hiện số tiền để chỉnh sửa
-                  </AppButton>
+      {!premium &&
+      panel &&
+      (panel.mode === 'pick'
+        ? count >= freeLimits.budgets
+        : panel.mode === 'edit' &&
+          exceedsBudgetLimit(budgets, panel.scope, period, day)) ? (
+        <PremiumSheet feature="budgets" close={close} />
+      ) : (
+        panel && (
+          <Sheet
+            close={close}
+            title={
+              panel.mode === 'pick'
+                ? 'Chọn danh mục'
+                : titleFor(panel.scope, data.catalog)
+            }
+          >
+            {panel.mode === 'pick'
+              ? available.map((k) => (
+                  <Action
+                    key={k}
+                    onPress={() => edit(k)}
+                    style={[s.row, { minHeight: 44, gap: 12 }]}
+                  >
+                    <CategoryIcon category={k} />
+                    <AppText variant="value" style={s.flex}>
+                      {lookup(data.catalog, k).name}
+                    </AppText>
+                    <Icon name="right" />
+                  </Action>
+                ))
+              : selected &&
+                (panel.mode === 'edit' ? (
+                  hidden ? (
+                    <AppButton
+                      onPress={() => dispatch(actions.togglePrivacy())}
+                    >
+                      Hiện số tiền để chỉnh sửa
+                    </AppButton>
+                  ) : (
+                    <BudgetEditor budget={selected} data={data} close={close} />
+                  )
                 ) : (
-                  <BudgetEditor budget={selected} data={data} close={close} />
-                )
-              ) : (
-                <BudgetDetails
-                  budget={selected}
-                  hidden={hidden}
-                  edit={editable ? () => edit(panel.scope) : undefined}
-                />
-              ))}
-        </Sheet>
+                  <BudgetDetails
+                    budget={selected}
+                    hidden={hidden}
+                    edit={editable ? () => edit(panel.scope) : undefined}
+                  />
+                ))}
+          </Sheet>
+        )
       )}
     </SafeAreaView>
   );

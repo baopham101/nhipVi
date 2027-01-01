@@ -20,12 +20,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Action, AppText, styles } from './common';
 import { useColors } from '../theme/Appearance';
 interface SheetProps {
+  footer?: React.ReactNode;
   title: string;
   close: () => void;
 }
 export function Sheet({
   title,
   close,
+  footer,
   children,
 }: PropsWithChildren<SheetProps>) {
   const c = useColors();
@@ -151,7 +153,7 @@ export function Sheet({
             backgroundColor: c.card,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
-            maxHeight: '88%',
+            maxHeight: footer ? '97%' : '88%',
             width: '100%',
             alignSelf: 'center',
             maxWidth: 620,
@@ -199,6 +201,7 @@ export function Sheet({
           >
             {children}
           </FormScrollView>
+          {footer}
         </Animated.View>
       </KeyboardArea>
     </Modal>

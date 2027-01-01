@@ -38,6 +38,11 @@ async function writeManifest(root) {
       (name) =>
         '  <uses-permission android:name="' + name + '" tools:node="remove" />',
     ),
+    // Keep the native ad validator in debug builds only. Its test popups
+    // can outlive the ad view when a user switches tabs.
+    '  <application>',
+    '    <meta-data android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED" android:value="false" />',
+    '  </application>',
     '</manifest>',
     '',
   ].join('\n');
@@ -63,5 +68,6 @@ module.exports = (config) =>
     },
   ]);
 module.exports.blocked = blocked;
+module.exports.writeManifest = writeManifest;
 if (require.main === module)
   writeManifest(path.resolve(__dirname, '../android'));

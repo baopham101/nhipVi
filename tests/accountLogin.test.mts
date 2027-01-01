@@ -37,7 +37,7 @@ process.env.EXPO_PUBLIC_DEMO = '0';
 process.env.EXPO_PUBLIC_API_ORIGIN = 'https://example.invalid';
 process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID =
   '123-test.apps.googleusercontent.com';
-const { manageAccount } =
+const { manageAccount, billingRequest } =
   await import('../src/services/googleAccount.native.ts');
 const { getAccount, publishAccount } =
   await import('../src/services/accountState.ts');
@@ -48,6 +48,43 @@ const reply = () =>
     premiumUntil: null,
     checkedAt: new Date().toISOString(),
   });
+
+test('Premium confirmation needs a verified receipt and is shown once', async (t) => {
+  const account = {
+    subject: 'abc',
+    accountId: 'id',
+    plan: 'free' as const,
+    premiumUntil: null,
+    checkedAt: new Date().toISOString(),
+    verifiedAt: Date.now(),
+  };
+  publishAccount({ account });
+  let approved = false;
+  t.mock.method(globalThis, 'fetch', async () =>
+    approved
+      ? Response.json({
+          accountId: 'id',
+          plan: 'premium',
+          checkedAt: new Date().toISOString(),
+          premiumUntil: new Date(Date.now() + 60000).toISOString(),
+        })
+      : reply(),
+  );
+  const receipt = { product: 'nhipvi_premium', token: 'example' };
+  await billingRequest(receipt, 'purchased');
+  assert.equal(getAccount().completion, null);
+  approved = true;
+  await billingRequest(receipt, 'purchased');
+  assert.equal(getAccount().premium, true);
+  assert.equal(getAccount().completion, 'purchased');
+  publishAccount({ completion: null });
+  await billingRequest(receipt);
+  assert.equal(getAccount().completion, null);
+  await billingRequest(receipt, 'restored');
+  assert.equal(getAccount().completion, 'restored');
+  publishAccount({ account: null });
+  assert.equal(getAccount().completion, null);
+});
 
 test('login warms without credentials, shows stages once and clears timers', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });

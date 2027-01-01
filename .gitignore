@@ -88,3 +88,7 @@ GoogleService-Info.plist
 
 /backend/
 /preview-ads/
+
+google-play.json
+**/google-play.json
+**/*service-account*.json

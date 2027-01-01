@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react';
 import { premiumValid, type CachedAccount } from './entitlement';
 
 export type AccountCommand = 'login' | 'logout' | 'refresh' | 'delete' | 'sync';
+export type PremiumCompletion = 'purchased' | 'restored';
 interface Snapshot {
+  completion: PremiumCompletion | null;
   account: CachedAccount | null;
   operation: AccountCommand | null;
   loginStage: 'starting' | 'verifying' | 'waiting';
@@ -11,6 +13,7 @@ interface Snapshot {
   premium: boolean;
 }
 let snapshot: Snapshot = {
+  completion: null,
   account: null,
   operation: null,
   loginStage: 'starting',
@@ -28,6 +31,8 @@ export function hasPremium() {
 export function publishAccount(change: Partial<Omit<Snapshot, 'premium'>>) {
   const next = { ...snapshot, ...change };
   next.premium = premiumValid(next.account);
+  if (!next.premium || next.account?.accountId !== snapshot.account?.accountId)
+    next.completion = null;
   snapshot = next;
   listeners.forEach((listener) => listener());
 }

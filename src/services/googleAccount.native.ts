@@ -7,6 +7,7 @@ import {
   publishAccount,
   hasPremium,
   type AccountCommand,
+  type PremiumCompletion,
 } from './accountState';
 
 const endpoint = apiEndpoint(process.env.EXPO_PUBLIC_API_ORIGIN);
@@ -27,11 +28,60 @@ async function google() {
   GoogleSignin.configure({ webClientId, iosClientId });
   return GoogleSignin;
 }
-function save(account: CachedAccount | null) {
+export async function billingRequest(
+  receipt?: {
+    product: string;
+    token: string;
+  },
+  completion?: PremiumCompletion,
+) {
+  const current = getAccount().account;
+  if (!configured || !current || !endpoint) throw Error('LOGIN');
+  const client = await google();
+  const result = await client.signInSilently();
+  if (
+    result.type !== 'success' ||
+    result.data.user.id !== current.subject ||
+    !result.data.idToken
+  )
+    throw Error('LOGIN');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 90_000);
+  try {
+    const response = await fetch(endpoint + (receipt ? '/play' : ''), {
+      method: receipt ? 'POST' : 'GET',
+      headers: {
+        Authorization: 'Bearer ' + result.data.idToken,
+        ...(receipt ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: receipt
+        ? JSON.stringify({ product: receipt.product, token: receipt.token })
+        : undefined,
+      signal: controller.signal,
+      credentials: 'omit',
+      redirect: 'error',
+    });
+    if (!response.ok) throw Error(response.status === 403 ? 'OWNER' : 'VERIFY');
+    const next = parseAccount(await response.json());
+    if (
+      next.accountId !== current.accountId ||
+      getAccount().account?.accountId !== current.accountId
+    )
+      throw Error('LOGIN');
+    save(
+      { ...next, subject: current.subject, verifiedAt: Date.now() },
+      receipt && next.plan === 'premium' ? completion : undefined,
+    );
+    return next;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function save(account: CachedAccount | null, completion?: PremiumCompletion) {
   Secure.setItem(key, account ? JSON.stringify(account) : '', {
     keychainAccessible: Secure.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
   });
-  publishAccount({ account });
+  publishAccount({ account, ...(completion ? { completion } : {}) });
 }
 export function restoreAccount() {
   if (!configured) return;
@@ -74,18 +124,22 @@ async function request(
   method: string,
   idToken: string,
   abort: AbortController,
+  refreshPlan: boolean,
 ) {
   if (!endpoint) throw Error('Missing API');
   // Render Free can take about a minute to wake after idle periods.
   const timeout = setTimeout(() => abort.abort(), 90_000);
   try {
-    const response = await fetch(endpoint, {
-      method,
-      headers: { Authorization: 'Bearer ' + idToken },
-      signal: abort.signal,
-      redirect: 'error',
-      credentials: 'omit',
-    });
+    const response = await fetch(
+      endpoint + (refreshPlan ? '?refreshPlan=true' : ''),
+      {
+        method,
+        headers: { Authorization: 'Bearer ' + idToken },
+        signal: abort.signal,
+        redirect: 'error',
+        credentials: 'omit',
+      },
+    );
     if (
       response.status === 401 ||
       response.status === 403 ||
@@ -164,7 +218,12 @@ export async function manageAccount(command: AccountCommand) {
         Math.max(0, 10_000 - (Date.now() - startedAt)),
       );
     }
-    const reply = await request(method, idToken, controller);
+    const reply = await request(
+      method,
+      idToken,
+      controller,
+      command === 'refresh',
+    );
     if (active !== controller) return;
     if (reply === null) {
       save(null);

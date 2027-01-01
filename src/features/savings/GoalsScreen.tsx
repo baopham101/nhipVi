@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { atLimit } from '../../services/plans';
+import { usePremium } from '../../services/accountState';
+import { PremiumSheet, PlanUsage } from '../premium/PremiumSheet';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -97,6 +100,7 @@ export function GoalsScreen({
   const { goals, hidden } = useSession((state) => state);
   const dispatch = useAppDispatch();
   const [selected, select] = useState<string | null>(null);
+  const premium = usePremium();
   const total = goals.reduce((sum, g) => sum + saved(g), 0);
   const complete = goals.filter((g) => saved(g) === g.target).length;
   return (
@@ -161,6 +165,7 @@ export function GoalsScreen({
             </AppText>
           </AppCard>
         )}
+        <PlanUsage feature="goals" count={goals.length} />
         <AppButton onPress={() => select('')}>Tạo mục tiêu</AppButton>
         {goals.map((goal) => (
           <GoalCard key={goal.id} goal={goal} open={() => select(goal.id)} />
@@ -169,11 +174,15 @@ export function GoalsScreen({
           Ghi nhận tiền góp chỉ cập nhật tiến độ. Số dư ví và báo cáo thu chi
           giữ nguyên.
         </AppText>
-        {selected !== null && (
-          <GoalSheet
-            goal={goals.find((g) => g.id === selected)}
-            close={() => select(null)}
-          />
+        {selected === '' && atLimit('goals', goals.length, premium) ? (
+          <PremiumSheet feature="goals" close={() => select(null)} />
+        ) : (
+          selected !== null && (
+            <GoalSheet
+              goal={goals.find((g) => g.id === selected)}
+              close={() => select(null)}
+            />
+          )
         )}
       </Page>
     </SafeAreaView>
